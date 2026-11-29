@@ -112,9 +112,9 @@ body {
 
 .page-shell {
   width: 100%;
-  max-width: 72rem;
+  max-width: min(94vw, 96rem);
   margin-inline: auto;
-  padding: 1rem clamp(1rem, 4vw, 2rem) 2.5rem;
+  padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
 }
 
 .site-header {
@@ -592,12 +592,12 @@ legend {
 }
 
 .plan-main-col {
-  max-width: 40rem;
+  width: 100%;
 }
 
 @media (min-width: 64rem) {
   .plan-columns {
-    grid-template-columns: minmax(0, 40rem) minmax(18rem, 22rem);
+    grid-template-columns: minmax(0, 1.7fr) minmax(20rem, 26rem);
     justify-content: space-between;
   }
 
