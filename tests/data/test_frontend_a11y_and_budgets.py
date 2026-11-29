@@ -35,7 +35,10 @@ def test_design_tokens_meet_wcag_aa_contrast_thresholds() -> None:
     assert _contrast_ratio(tokens["ink-muted"], tokens["panel-bg"]) >= 4.5
     assert _contrast_ratio("#FFFFFF", tokens["action"]) >= 4.5
     assert _contrast_ratio("#FFFFFF", tokens["action-hover"]) >= 4.5
+    assert _contrast_ratio(tokens["action"], tokens["bg-page"]) >= 4.5
+    assert _contrast_ratio(tokens["action"], tokens["panel-bg"]) >= 4.5
     assert _contrast_ratio(tokens["focus-light"], tokens["bg-page"]) >= 3.0
+    assert _contrast_ratio(tokens["focus-light"], tokens["panel-bg"]) >= 3.0
 
     for cat in ("good", "satisfactory", "moderate", "poor", "very-poor", "severe"):
         ratio = _contrast_ratio(tokens[f"cat-{cat}-ink"], tokens[f"cat-{cat}"])

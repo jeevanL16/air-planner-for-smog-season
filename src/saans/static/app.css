@@ -68,6 +68,10 @@ body {
   line-height: var(--leading);
 }
 
+:lang(hi) {
+  line-height: 1.75;
+}
+
 .hidden {
   display: none !important;
 }
@@ -102,7 +106,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus-light);
+  outline: 2px solid var(--focus-light);
   outline-offset: 2px;
 }
 
@@ -146,6 +150,13 @@ body {
   color: var(--ink-muted);
 }
 
+#selected-place-label {
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lang-nav {
   display: flex;
   gap: 0.5rem;
@@ -182,7 +193,7 @@ select {
 }
 
 .btn-primary:focus-visible {
-  outline: 3px solid var(--focus-light);
+  outline: 2px solid var(--focus-light);
   outline-offset: 2px;
 }
 

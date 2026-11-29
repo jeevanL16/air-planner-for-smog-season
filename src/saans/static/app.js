@@ -76,6 +76,9 @@ async function loadTranslations(lang) {
   state.strings = await res.json();
   state.lang = lang;
   document.documentElement.lang = lang;
+  if (state.strings.page_title) {
+    document.title = state.strings.page_title;
+  }
   el("lang-en-btn").setAttribute("aria-pressed", String(lang === "en"));
   el("lang-hi-btn").setAttribute("aria-pressed", String(lang === "hi"));
   applyStaticLabels();
@@ -337,7 +340,10 @@ function renderLoadingSkeleton() {
 function selectLocation(loc) {
   state.selectedLocation = loc;
   const label = [loc.name, loc.admin1, loc.country].filter(Boolean).join(", ");
-  el("selected-place-label").textContent = label;
+  const placeLabel = el("selected-place-label");
+  placeLabel.textContent = label;
+  placeLabel.setAttribute("aria-label", label);
+  placeLabel.title = label;
   el("location-bar").classList.remove("hidden");
   for (const btn of el("candidate-list").querySelectorAll("button")) {
     btn.setAttribute("aria-pressed", String(btn.dataset.locId === String(loc.id)));
