@@ -112,9 +112,10 @@ body {
 
 .page-shell {
   width: 100%;
-  max-width: min(96vw, 120rem);
+  max-width: min(96vw, 90rem);
   margin-inline: auto;
-  padding: 1rem clamp(1rem, 2.5vw, 2rem) 2.5rem;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
+  box-sizing: border-box;
 }
 
 .site-header {
@@ -286,6 +287,17 @@ p {
 
   #profile-form > button[type="submit"] {
     justify-self: start;
+  }
+}
+
+@media (min-width: 72rem) {
+  #profile-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #profile-form > fieldset:last-of-type,
+  #profile-form > button[type="submit"] {
+    grid-column: 1 / -1;
   }
 }
 
