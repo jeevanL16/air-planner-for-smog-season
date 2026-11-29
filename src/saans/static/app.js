@@ -129,6 +129,8 @@ function applyStaticLabels() {
     "th-window": "table_col_window",
     "actions-heading": "actions_heading",
     "whatif-heading": "whatif_heading",
+    "whatif-clear-btn": "whatif_clear",
+    "whatif-retry-btn": "whatif_retry",
     "community-heading": "community_heading",
     "community-copy-btn": "copy_message",
     "health-heading": "health_heading",
@@ -212,11 +214,10 @@ function applySelectLabels(selectId, optMap) {
   }
 }
 
-/** @returns {Record<string, any>} */
 function readProfileFromForm() {
-  const intVal = (id) => Math.max(0, Number.parseInt(/** @type {HTMLInputElement} */ (el(id)).value, 10) || 0);
-  const strVal = (id) => /** @type {HTMLSelectElement} */ (el(id)).value;
-  const boolVal = (id) => /** @type {HTMLInputElement} */ (el(id)).checked;
+  const intVal = (id) => Math.max(0, Number.parseInt(el(id).value, 10) || 0);
+  const strVal = (id) => el(id).value;
+  const boolVal = (id) => el(id).checked;
 
   return {
     household: {
@@ -249,13 +250,12 @@ function readProfileFromForm() {
   };
 }
 
-/** @param {Record<string, any>} profile */
 function writeProfileToForm(profile) {
   const setVal = (id, val) => {
-    /** @type {HTMLInputElement | HTMLSelectElement} */ (el(id)).value = String(val);
+    el(id).value = String(val);
   };
   const setCheck = (id, val) => {
-    /** @type {HTMLInputElement} */ (el(id)).checked = Boolean(val);
+    el(id).checked = Boolean(val);
   };
   if (profile.household) {
     setVal("child-under-5", profile.household.child_under_5 ?? 0);
@@ -693,6 +693,11 @@ function formatOneDecimalOrWhole(val) {
   return Number.isInteger(r) ? String(r) : r.toFixed(1);
 }
 
+/** @type {number | null} */
+let whatifDebounceId = null;
+/** @type {AbortController | null} */
+let whatifAbortCtrl = null;
+
 /** @param {any} plan */
 function renderWhatIfPanel(plan) {
   const box = el("whatif-options");
@@ -703,15 +708,40 @@ function renderWhatIfPanel(plan) {
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.value = optId;
-    cb.addEventListener("change", () => runWhatIf());
+    cb.addEventListener("change", () => scheduleWhatIf());
     const text = document.createElement("span");
     text.textContent = t(`whatif_opt_${optId}`);
     label.append(cb, text);
     box.appendChild(label);
   }
+  el("whatif-clear-btn").classList.add("hidden");
+  el("whatif-retry-btn").classList.add("hidden");
   el("whatif-breathe-text").textContent = t("whatif_none_selected");
   el("whatif-cig-text").textContent = "";
   el("whatif-co2-text").textContent = "";
+}
+
+function scheduleWhatIf() {
+  if (whatifDebounceId !== null) {
+    window.clearTimeout(whatifDebounceId);
+  }
+  const checkedCount = el("whatif-options").querySelectorAll("input:checked").length;
+  el("whatif-clear-btn").classList.toggle("hidden", checkedCount === 0);
+  if (checkedCount === 0) {
+    if (whatifAbortCtrl) {
+      whatifAbortCtrl.abort();
+      whatifAbortCtrl = null;
+    }
+    el("whatif-retry-btn").classList.add("hidden");
+    el("whatif-breathe-text").textContent = t("whatif_none_selected");
+    el("whatif-cig-text").textContent = "";
+    el("whatif-co2-text").textContent = "";
+    return;
+  }
+  el("whatif-breathe-text").textContent = t("whatif_loading");
+  whatifDebounceId = window.setTimeout(() => {
+    void runWhatIf();
+  }, 300);
 }
 
 async function runWhatIf() {
@@ -722,17 +752,19 @@ async function runWhatIf() {
     (node) => /** @type {HTMLInputElement} */ (node).value,
   );
   if (checked.length === 0) {
-    el("whatif-breathe-text").textContent = t("whatif_none_selected");
-    el("whatif-cig-text").textContent = "";
-    el("whatif-co2-text").textContent = "";
     return;
   }
-
+  if (whatifAbortCtrl) {
+    whatifAbortCtrl.abort();
+  }
+  whatifAbortCtrl = new AbortController();
+  el("whatif-retry-btn").classList.add("hidden");
   el("whatif-breathe-text").textContent = t("whatif_loading");
   try {
     const res = await fetch("/api/v1/whatif", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: whatifAbortCtrl.signal,
       body: JSON.stringify({
         lat: state.selectedLocation.lat,
         lon: state.selectedLocation.lon,
@@ -742,25 +774,30 @@ async function runWhatIf() {
     });
     if (!res.ok) {
       el("whatif-breathe-text").textContent = t("error_retry");
+      el("whatif-retry-btn").classList.remove("hidden");
       return;
     }
     const { impact } = await res.json();
     const estSuffix = impact.confidence === "low" ? ` (${t("estimate_label")})` : "";
     el("whatif-breathe-text").textContent =
       t("whatif_breathe_line", {
-        before: Math.round(impact.baseline_ugm3),
-        after: Math.round(impact.after_ugm3),
+        before: formatUgm3(impact.baseline_ugm3, state.lang),
+        after: formatUgm3(impact.after_ugm3, state.lang),
       }) + estSuffix;
     el("whatif-cig-text").textContent = t("whatif_cig_line", {
-      before: formatOneDecimalOrWhole(impact.cigarette_equiv_before),
-      after: formatOneDecimalOrWhole(impact.cigarette_equiv_after),
+      before: formatCigs(impact.cigarette_equiv_before, state.lang),
+      after: formatCigs(impact.cigarette_equiv_after, state.lang),
     });
     el("whatif-co2-text").textContent =
       impact.co2e_kg_per_day_delta > 0
         ? t("whatif_co2_line", { co2: formatOneDecimalOrWhole(impact.co2e_kg_per_day_delta) })
         : "";
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      return;
+    }
     el("whatif-breathe-text").textContent = t("error_retry");
+    el("whatif-retry-btn").classList.remove("hidden");
   }
 }
 
@@ -858,6 +895,17 @@ async function init() {
       await navigator.clipboard.writeText(text);
       el("copy-status").textContent = t("copied_status");
     }
+  });
+
+  el("whatif-clear-btn").addEventListener("click", () => {
+    for (const node of el("whatif-options").querySelectorAll("input:checked")) {
+      /** @type {HTMLInputElement} */ (node).checked = false;
+    }
+    scheduleWhatIf();
+  });
+
+  el("whatif-retry-btn").addEventListener("click", () => {
+    void runWhatIf();
   });
 
   el("print-btn").addEventListener("click", () => window.print());
