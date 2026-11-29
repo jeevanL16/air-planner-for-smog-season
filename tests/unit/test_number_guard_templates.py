@@ -66,8 +66,8 @@ def test_every_intervention_has_english_and_hindi_templates() -> None:
             title, body = render_action_template(ranked, lang)
             assert len(title) > 4
             assert len(body) > 10
-            if lang == Language.EN:
-                assert "estimate" in body.lower()
+            assert "µg/m³" not in body
+            assert "cigarettes" not in body
 
 
 def test_headline_summary_and_community_messages_render_in_both_languages() -> None:
@@ -110,6 +110,7 @@ def test_impact_line_rounds_numbers_and_uses_friendly_percentage_phrases() -> No
     assert "37 µg/m³" in en
     assert "about a third" in en
     assert "5 to 3.4 cigarettes" in en
+    assert "estimate" in en.lower()
     assert "36.8" not in en and "33.3" not in en
 
 

@@ -436,12 +436,11 @@ def render_action_template(
     """Return (title, body) from deterministic bilingual templates for an intervention."""
     tpl = _ACTION_TEMPLATES[item.id]
     best_str, worst_str = _window_placeholders(windows, lang)
-    impact_line = format_impact_line(item.impact, lang)
     if lang == Language.HI:
         body = tpl.body_hi.format(best_window=best_str, worst_window=worst_str)
-        return tpl.title_hi, f"{body} {impact_line}".strip()
+        return tpl.title_hi, body.strip()
     body = tpl.body_en.format(best_window=best_str, worst_window=worst_str)
-    return tpl.title_en, f"{body} {impact_line}".strip()
+    return tpl.title_en, body.strip()
 
 
 def render_community_message(
