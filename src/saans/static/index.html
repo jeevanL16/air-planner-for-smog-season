@@ -240,12 +240,17 @@
               role="group"
               aria-labelledby="ribbon-heading"
             ></div>
+            <div id="ribbon-axis" class="ribbon-axis" aria-hidden="true"></div>
+            <p id="best-window-bar" class="best-window-bar hidden"></p>
             <p id="ribbon-cell-detail" class="muted" aria-live="polite"></p>
             <p id="worst-window-line" class="muted"></p>
             <div id="ribbon-legend" class="ribbon-legend"></div>
 
             <div id="ribbon-table-wrap" class="table-wrap hidden">
               <table class="ribbon-table">
+                <caption id="ribbon-table-caption" class="sr-only">
+                  Today's hourly air quality forecast
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col" id="th-hour">Hour</th>

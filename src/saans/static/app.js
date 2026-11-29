@@ -116,6 +116,7 @@ function applyStaticLabels() {
     "get-plan-btn": "submit_plan",
     "loading-text": "loading_readings",
     "ribbon-heading": "ribbon_heading",
+    "ribbon-table-caption": "ribbon_table_caption",
     "th-hour": "table_col_hour",
     "th-category": "table_col_category",
     "th-pm25": "table_col_pm25",
@@ -433,21 +434,57 @@ function renderPlan(plan) {
   announce(plan.headline);
 }
 
+/** @param {any} plan @returns {number | null} */
+function getLocationNowHour(plan) {
+  const firstTs = plan.hourly_ribbon?.[0]?.timestamp;
+  const updatedMs = Date.parse(plan.updated_at);
+  if (!firstTs || Number.isNaN(updatedMs)) {
+    return null;
+  }
+  const match = String(firstTs).match(/([+-])(\d{2}):(\d{2})$/);
+  if (!match) {
+    return new Date(updatedMs).getUTCHours();
+  }
+  const sign = match[1] === "-" ? -1 : 1;
+  const offsetMins = sign * (Number(match[2]) * 60 + Number(match[3]));
+  return new Date(updatedMs + offsetMins * 60000).getUTCHours();
+}
+
 /** @param {any} plan */
 function renderRibbonAndTable(plan) {
   const strip = el("day-ribbon");
+  const axis = el("ribbon-axis");
   const tbody = el("ribbon-table-body");
   strip.textContent = "";
+  axis.textContent = "";
   tbody.textContent = "";
 
+  const nowHour = getLocationNowHour(plan);
+  const periodKeys = { 0: "period_night", 6: "period_morning", 12: "period_afternoon", 18: "period_evening" };
   const cells = [];
   (plan.hourly_ribbon || []).forEach((item, idx) => {
+    if (periodKeys[item.hour_local]) {
+      const pLabel = document.createElement("div");
+      pLabel.className = "ribbon-period-label";
+      pLabel.setAttribute("aria-hidden", "true");
+      pLabel.textContent = t(periodKeys[item.hour_local]);
+      strip.appendChild(pLabel);
+    }
+
     const catKey = item.category || "unknown";
     const catText = t(`cat_${catKey}`);
     const marker = CAT_MARKERS[catKey] || "-";
-    const pmText = item.pm2_5_ugm3 !== null ? String(Math.round(item.pm2_5_ugm3)) : "-";
+    const pmRounded = item.pm2_5_ugm3 !== null ? String(Math.round(item.pm2_5_ugm3)) : "-";
     const rangeLabel = formatHourRange(item.hour_local);
-    const fullAria = `${rangeLabel}, ${catText}, PM2.5 ${pmText}${
+    const timeState =
+      nowHour === null
+        ? "hour_upcoming"
+        : item.hour_local === nowHour
+          ? "hour_now"
+          : item.hour_local < nowHour
+            ? "hour_past"
+            : "hour_upcoming";
+    const fullAria = `${rangeLabel}, ${catText}, PM2.5 ${pmRounded} ${t("micrograms_full")}, ${t(timeState)}${
       item.is_best_window ? `, ${t("best_window_badge")}` : ""
     }`;
 
@@ -455,16 +492,19 @@ function renderRibbonAndTable(plan) {
     btn.type = "button";
     btn.className = `ribbon-cell ${item.category ? `cat-${item.category}` : ""}${
       item.is_best_window ? " is-best" : ""
-    }`;
+    }${timeState === "hour_now" ? " is-now" : ""}${timeState === "hour_past" ? " is-past" : ""}`;
     btn.setAttribute("aria-label", fullAria);
     btn.tabIndex = idx === 0 ? 0 : -1;
 
-    const hrSpan = document.createElement("span");
-    const isKeyTick = item.hour_local % 6 === 0;
-    hrSpan.textContent = isKeyTick ? formatHour12(item.hour_local).replace(" ", "") : "\u00A0";
     const mkSpan = document.createElement("span");
     mkSpan.textContent = marker;
-    btn.append(hrSpan, mkSpan);
+    btn.appendChild(mkSpan);
+    if (timeState === "hour_now") {
+      const nowSpan = document.createElement("span");
+      nowSpan.className = "now-tag";
+      nowSpan.textContent = t("now_badge");
+      btn.appendChild(nowSpan);
+    }
 
     btn.addEventListener("click", () => {
       el("ribbon-cell-detail").textContent = fullAria;
@@ -480,7 +520,7 @@ function renderRibbonAndTable(plan) {
     const cols = [
       rangeLabel,
       `${catText} (${marker})`,
-      pmText,
+      pmRounded,
       item.aqi !== null ? String(item.aqi) : "-",
       item.is_best_window ? t("best_window_badge") : "",
     ];
@@ -491,6 +531,22 @@ function renderRibbonAndTable(plan) {
     }
     tbody.appendChild(tr);
   });
+
+  for (const tickKey of ["tick_12am", "tick_6am", "tick_12pm", "tick_6pm"]) {
+    const tick = document.createElement("span");
+    tick.className = "ribbon-axis-tick";
+    tick.textContent = t(tickKey);
+    axis.appendChild(tick);
+  }
+
+  const bestWin = plan.windows?.exercise?.[0] || plan.windows?.ventilate?.[0];
+  const bestBar = el("best-window-bar");
+  if (bestWin) {
+    bestBar.textContent = `${t("best_bar_prefix")} ${formatHourRange12(bestWin.start_hour, bestWin.end_hour)}`;
+    bestBar.classList.remove("hidden");
+  } else {
+    bestBar.classList.add("hidden");
+  }
 
   if (plan.windows?.worst && !["good", "satisfactory"].includes(plan.windows.worst.category)) {
     const w = plan.windows.worst;

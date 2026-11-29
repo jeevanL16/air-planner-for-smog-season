@@ -392,26 +392,79 @@ legend {
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   gap: 2px;
-  margin: 0.5rem 0;
+  margin: 0.5rem 0 0;
+}
+
+.ribbon-period-label {
+  display: none;
+}
+
+@keyframes ribbonFillIn {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .ribbon-cell {
-  min-height: 48px;
+  height: 56px;
+  min-height: 44px;
   min-width: 0;
-  padding: 0.25rem 0.1rem;
+  padding: 0.2rem 0.1rem;
   border: 1px solid var(--ink-muted);
   border-radius: var(--radius-cell);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.875rem;
+  justify-content: center;
+  gap: 0.1rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.1;
   cursor: pointer;
   background-color: #FFFFFF;
   color: var(--ink);
-  transition: opacity 220ms ease;
+  animation: ribbonFillIn 240ms ease-out 1;
+}
+
+.ribbon-cell.is-now {
+  box-shadow: 0 0 0 2px var(--bg-page), 0 0 0 4px var(--ink);
+  z-index: 2;
+}
+
+.ribbon-cell .now-tag {
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.ribbon-cell.is-past {
+  border-style: dotted;
+  border-width: 2px;
+  opacity: 0.85;
+}
+
+.ribbon-axis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.ribbon-axis-tick {
+  border-left: 2px solid var(--ink-muted);
+  padding-left: 0.3rem;
+}
+
+.best-window-bar {
+  border-top: 3px solid var(--action);
+  padding-top: 0.25rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .ribbon-cell.is-loading {
@@ -609,21 +662,35 @@ legend {
   max-width: 40rem;
 }
 
-@media (max-width: 48rem) {
-  .ribbon-strip {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 36rem) {
+@media (max-width: 39.99rem) {
   .ribbon-strip {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .ribbon-period-label {
+    display: block;
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 0.4rem;
+  }
+
+  .ribbon-cell {
+    min-height: 44px;
+    min-width: 44px;
+    height: 48px;
+  }
+
+  .ribbon-axis {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ribbon-cell {
-    transition: none;
+    animation: none;
   }
 }
 
