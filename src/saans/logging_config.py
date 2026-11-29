@@ -32,8 +32,9 @@ def configure_logging(level: str = "INFO") -> None:
 
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
-    root.handlers.clear()
-    root.addHandler(handler)
+    # Preserve pytest's LogCaptureHandler during test runs while avoiding duplicate stream handlers.
+    preserved = [h for h in root.handlers if type(h).__name__ == "LogCaptureHandler"]
+    root.handlers = [*preserved, handler]
 
     for noisy_logger in ("uvicorn.access", "httpx", "httpcore"):
         logging.getLogger(noisy_logger).setLevel(logging.WARNING)

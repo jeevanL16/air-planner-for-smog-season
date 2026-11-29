@@ -4,8 +4,8 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T06:51:00Z by Gemini 4 Hydrogen
-**Overall:** 0% complete | **Status:** IN_PROGRESS
+**Last updated:** 2026-11-29T06:57:00Z by Gemini 4 Hydrogen
+**Overall:** 5% complete | **Status:** IN_PROGRESS
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
 ---
@@ -14,12 +14,12 @@
 
 | Field | Value |
 |---|---|
-| Current phase | 0 |
-| Last completed step | Scaffolded directory layout, pyproject.toml, settings, logging, main.py (/healthz), Makefile, CI skeleton, README |
-| In progress (exact file or function) | Phase 0: resolving pinned requirements.txt / requirements-dev.txt and creating Python 3.12 .venv |
-| **Next action (one concrete step)** | Phase 0: install pinned deps into .venv, run ruff/mypy/pytest verification, and tick Phase 0 |
-| Branch and last commit | main, pending wip commit |
-| Uncommitted work | requirements*.txt generating in background |
+| Current phase | 1 |
+| Last completed step | Phase 0 complete (`ruff`, `mypy --strict`, `pytest` 4/4 at 100% coverage) |
+| In progress (exact file or function) | Phase 1: `src/saans/domain/models.py` |
+| **Next action (one concrete step)** | Phase 1: create typed domain models in `src/saans/domain/models.py` |
+| Branch and last commit | main, Phase 0 complete |
+| Uncommitted work | none |
 | Remote `origin` configured and pushed | yes (`https://github.com/jeevanL16/air-planner-for-smog-season.git`) |
 | Blockers | none |
 
@@ -31,8 +31,8 @@
 
 | # | Phase | Weight | Tasks done / total | Status | Gate command | Gate result | Last commit |
 |---|---|---|---|---|---|---|---|
-| 0 | Scaffold | 5 | 0 / 11 | not started | `make check` | not run | - |
-| 1 | Domain engine and data | 20 | 0 / 14 | not started | `make check`, domain coverage >= 95% | not run | - |
+| 0 | Scaffold | 5 | 11 / 11 | done | `make check` (ruff, mypy, pytest) | passed | Phase 0 scaffold |
+| 1 | Domain engine and data | 20 | 0 / 14 | in progress | `make check`, domain coverage >= 95% | not run | - |
 | 2 | Adapters and cache | 10 | 0 / 8 | not started | `make check` | not run | - |
 | 3 | LLM chain, guard, templates | 15 | 0 / 10 | not started | `make check`, plan works with `LLM_PROVIDERS=none` | not run | - |
 | 4 | API and security | 15 | 0 / 9 | not started | `make check`, security tests pass | not run | - |
@@ -47,17 +47,17 @@
 Tick an item only when it is committed and verified. If an item is half done, leave it unticked and note what is missing in "Resume here".
 
 ### Phase 0: Scaffold (build.md section 10, step 0)
-- [ ] Repo layout created (build.md section 2)
-- [ ] `pyproject.toml` with ruff, mypy strict, pytest and coverage config
-- [ ] `requirements.txt` and `requirements-dev.txt` pinned to exact versions
-- [ ] `settings.py` (pydantic-settings, the only reader of environment variables)
-- [ ] `logging_config.py` (structured JSON logs, no personal data)
-- [ ] `main.py` app factory with `/healthz`
-- [ ] `Makefile` (`install`, `dev`, `lint`, `typecheck`, `test`, `check`, `docker`)
-- [ ] `.gitignore`, `.env.example`, `LICENSE` (MIT)
-- [ ] CI skeleton in `.github/workflows/ci.yml`
-- [ ] README skeleton with the problem statement verbatim
-- [ ] First commit; `make check` passes
+- [x] Repo layout created (build.md section 2)
+- [x] `pyproject.toml` with ruff, mypy strict, pytest and coverage config
+- [x] `requirements.txt` and `requirements-dev.txt` pinned to exact versions
+- [x] `settings.py` (pydantic-settings, the only reader of environment variables)
+- [x] `logging_config.py` (structured JSON logs, no personal data)
+- [x] `main.py` app factory with `/healthz`
+- [x] `Makefile` (`install`, `dev`, `lint`, `typecheck`, `test`, `check`, `docker`)
+- [x] `.gitignore`, `.env.example`, `LICENSE` (MIT)
+- [x] CI skeleton in `.github/workflows/ci.yml`
+- [x] README skeleton with the problem statement verbatim
+- [x] First commit; `make check` passes
 
 ### Phase 1: Domain engine and data
 - [ ] `domain/models.py` (typed domain models)
@@ -156,31 +156,32 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | - | - |
-| Coverage overall / domain | - / - | - |
-| ruff check and format | - | - |
-| mypy --strict | - | - |
-| pip-audit | - | - |
-| docker build and run | - | - |
-| Repo size (MB) | - | - |
+| Tests passed / total | 4 / 4 | 2026-11-29 |
+| Coverage overall / domain | 100.00% / - | 2026-11-29 |
+| ruff check and format | passed (10 files) | 2026-11-29 |
+| mypy --strict | passed (8 source files) | 2026-11-29 |
+| pip-audit | not run yet | - |
+| docker build and run | not run yet (docker CLI absent locally) | - |
+| Repo size (MB) | < 0.1 MB | 2026-11-29 |
 | Lighthouse (accessibility / performance) if measured | - | - |
 
 ---
 
 ## Decisions made (full list in `docs/DECISIONS.md`; put the important ones here)
 
-- (none yet)
+- Renamed `build (1).md` to `build.md`; `MASTER_PROMPT.md` was supplied inline in prompt.
+- Used `uv venv --python 3.12 .venv` on Windows; `Settings.llm_providers` defaults to `"none"`, `.env.example` documents `"groq,gemini,none"`.
 
 ## Known issues and deferred work
 
-- (none yet)
+- Local environment has no `docker` or `make` binary installed; checks run directly via `.venv\Scripts\*` while `Makefile` and `Dockerfile` target CI/Linux/Hugging Face Spaces.
 
 ## Environment notes
 
-- Python version: -
-- Commands that work: -
-- Secrets set locally (names only, never values): -
-- Remote: -
+- Python version: CPython 3.12.13 (`.venv` via `uv`)
+- Commands that work: `.venv\Scripts\ruff.exe`, `.venv\Scripts\mypy.exe`, `.venv\Scripts\pytest.exe`, `uv`
+- Secrets set locally (names only, never values): none
+- Remote: `origin` -> `https://github.com/jeevanL16/air-planner-for-smog-season.git`
 
 ---
 
@@ -189,3 +190,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | UTC time | Agent / model | What was done | Overall % | Next action |
 |---|---|---|---|---|
 | - | - | Project started from template | 0% | Phase 0 |
+| 2026-11-29T06:57:00Z | Gemini 4 Hydrogen | Completed Phase 0 scaffold, pinned deps, verified ruff/mypy/pytest (100% coverage) | 5% | Phase 1: domain models and data YAML |

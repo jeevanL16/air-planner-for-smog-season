@@ -21,7 +21,7 @@ def test_settings_parses_provider_order_and_credentials() -> None:
     get_settings.cache_clear()
     settings = Settings(
         llm_providers="groq, gemini, none",
-        groq_api_key="test-secret-do-not-log",  # noqa: S106 - dummy test value
+        groq_api_key="test-secret-do-not-log",
         groq_model="llama-test",
     )
     assert settings.provider_order() == ["groq", "gemini", "none"]
@@ -30,21 +30,28 @@ def test_settings_parses_provider_order_and_credentials() -> None:
     assert settings.has_provider_credentials("unknown") is False
 
 
-def test_startup_warns_without_leaking_secrets(caplog: pytest.LogCaptureFixture) -> None:
+def test_startup_warns_without_leaking_secrets(
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     secret_marker = "sk-super-secret-value-12345"  # noqa: S105 - dummy test value
     settings = Settings(
         app_env="test",
         llm_providers="groq,gemini,unknown,none",
         groq_api_key=secret_marker,
         groq_model="",
+        gemini_api_key=secret_marker,
+        gemini_model="gemini-test",
     )
     with caplog.at_level(logging.WARNING, logger="saans.app"), TestClient(create_app(settings)):
         pass
 
     messages = " ".join(record.getMessage() for record in caplog.records)
+    stderr_out = capsys.readouterr().err
     assert "LLM provider enabled without key or model" in messages
     assert "Unknown LLM provider configured" in messages
     assert secret_marker not in messages
+    assert secret_marker not in stderr_out
 
 
 def test_json_formatter_outputs_safe_fields() -> None:
