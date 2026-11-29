@@ -1,0 +1,29 @@
+# Delhi-NCR Graded Response Action Plan (GRAP) AQI stage thresholds.
+# Stores stage names and AQI thresholds only; do not paraphrase cumulative CAQM measure lists.
+version: "November 2025"
+effective_date: "2025-11-21"
+source_url: "https://caqm.nic.in"
+
+ncr_bounding_box:
+  lat_min: 27.9
+  lat_max: 29.45
+  lon_min: 76.5
+  lon_max: 77.9
+
+stages:
+  - stage: "I"
+    category_label: "Poor"
+    aqi_min: 201
+    aqi_max: 300
+  - stage: "II"
+    category_label: "Very Poor"
+    aqi_min: 301
+    aqi_max: 400
+  - stage: "III"
+    category_label: "Severe"
+    aqi_min: 401
+    aqi_max: 450
+  - stage: "IV"
+    category_label: "Severe+"
+    aqi_min: 451
+    aqi_max: null

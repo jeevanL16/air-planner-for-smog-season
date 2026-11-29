@@ -4,8 +4,8 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T06:57:00Z by Gemini 4 Hydrogen
-**Overall:** 5% complete | **Status:** IN_PROGRESS
+**Last updated:** 2026-11-29T07:04:00Z by Gemini 4 Hydrogen
+**Overall:** 25% complete | **Status:** IN_PROGRESS
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
 ---
@@ -14,11 +14,11 @@
 
 | Field | Value |
 |---|---|
-| Current phase | 1 |
-| Last completed step | Phase 0 complete (`ruff`, `mypy --strict`, `pytest` 4/4 at 100% coverage) |
-| In progress (exact file or function) | Phase 1: `src/saans/domain/models.py` |
-| **Next action (one concrete step)** | Phase 1: create typed domain models in `src/saans/domain/models.py` |
-| Branch and last commit | main, Phase 0 complete |
+| Current phase | 2 |
+| Last completed step | Phase 1 complete (domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage) |
+| In progress (exact file or function) | Phase 2: `src/saans/adapters/protocols.py` |
+| **Next action (one concrete step)** | Phase 2: verify Open-Meteo API parameters and build `protocols.py` and `cache.py` |
+| Branch and last commit | main, Phase 1 domain engine |
 | Uncommitted work | none |
 | Remote `origin` configured and pushed | yes (`https://github.com/jeevanL16/air-planner-for-smog-season.git`) |
 | Blockers | none |
@@ -31,9 +31,9 @@
 
 | # | Phase | Weight | Tasks done / total | Status | Gate command | Gate result | Last commit |
 |---|---|---|---|---|---|---|---|
-| 0 | Scaffold | 5 | 11 / 11 | done | `make check` (ruff, mypy, pytest) | passed | Phase 0 scaffold |
-| 1 | Domain engine and data | 20 | 0 / 14 | in progress | `make check`, domain coverage >= 95% | not run | - |
-| 2 | Adapters and cache | 10 | 0 / 8 | not started | `make check` | not run | - |
+| 0 | Scaffold | 5 | 11 / 11 | done | `make check` (ruff, mypy, pytest) | passed | 85c9221 |
+| 1 | Domain engine and data | 20 | 14 / 14 | done | `make check`, domain coverage >= 95% | passed (97.48%) | Phase 1 domain |
+| 2 | Adapters and cache | 10 | 0 / 8 | in progress | `make check` | not run | - |
 | 3 | LLM chain, guard, templates | 15 | 0 / 10 | not started | `make check`, plan works with `LLM_PROVIDERS=none` | not run | - |
 | 4 | API and security | 15 | 0 / 9 | not started | `make check`, security tests pass | not run | - |
 | 5 | Frontend, UX, accessibility | 20 | 0 / 17 | not started | manual checks below, contrast test | not run | - |
@@ -60,20 +60,20 @@ Tick an item only when it is committed and verified. If an item is half done, le
 - [x] First commit; `make check` passes
 
 ### Phase 1: Domain engine and data
-- [ ] `domain/models.py` (typed domain models)
-- [ ] `data/aqi_breakpoints.yaml` verified against the CPCB table (source URL and date recorded)
-- [ ] `domain/aqi.py` (sub-index interpolation, max rule, categories, missing-data handling)
-- [ ] Rolling 24 h mean and CO unit conversion
-- [ ] `domain/forecast.py` (hourly categories, ranked windows, worst window)
-- [ ] `data/assumptions.yaml` (value, range, unit, source_url, confidence, note for every entry)
-- [ ] `domain/exposure.py` (steady-state model per build.md 3.3)
-- [ ] `domain/impact.py` (scenarios, cigarette equivalent, kg CO2e)
-- [ ] `data/interventions.yaml` (at least 20 entries across all categories)
-- [ ] `domain/recommend.py` (filter, rank, top 6 plus community items)
-- [ ] `data/grap.yaml` and `domain/grap.py` (bands, NCR bounding box, wording rule)
-- [ ] Unit tests for every domain module (boundaries, monotonicity, ranking)
-- [ ] Data schema tests (confidence rule, source rule)
-- [ ] Domain coverage >= 95%
+- [x] `domain/models.py` (typed domain models)
+- [x] `data/aqi_breakpoints.yaml` verified against the CPCB table (source URL and date recorded)
+- [x] `domain/aqi.py` (sub-index interpolation, max rule, categories, missing-data handling)
+- [x] Rolling 24 h mean and CO unit conversion
+- [x] `domain/forecast.py` (hourly categories, ranked windows, worst window)
+- [x] `data/assumptions.yaml` (value, range, unit, source_url, confidence, note for every entry)
+- [x] `domain/exposure.py` (steady-state model per build.md 3.3)
+- [x] `domain/impact.py` (scenarios, cigarette equivalent, kg CO2e)
+- [x] `data/interventions.yaml` (at least 20 entries across all categories)
+- [x] `domain/recommend.py` (filter, rank, top 6 plus community items)
+- [x] `data/grap.yaml` and `domain/grap.py` (bands, NCR bounding box, wording rule)
+- [x] Unit tests for every domain module (boundaries, monotonicity, ranking)
+- [x] Data schema tests (confidence rule, source rule)
+- [x] Domain coverage >= 95%
 
 ### Phase 2: Adapters and cache
 - [ ] `adapters/protocols.py` (AirQualitySource, Geocoder)
@@ -156,10 +156,10 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 4 / 4 | 2026-11-29 |
-| Coverage overall / domain | 100.00% / - | 2026-11-29 |
-| ruff check and format | passed (10 files) | 2026-11-29 |
-| mypy --strict | passed (8 source files) | 2026-11-29 |
+| Tests passed / total | 27 / 27 | 2026-11-29 |
+| Coverage overall / domain | 97.73% / 97.48% | 2026-11-29 |
+| ruff check and format | passed (23 files) | 2026-11-29 |
+| mypy --strict | passed (16 source files) | 2026-11-29 |
 | pip-audit | not run yet | - |
 | docker build and run | not run yet (docker CLI absent locally) | - |
 | Repo size (MB) | < 0.1 MB | 2026-11-29 |
@@ -191,3 +191,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 |---|---|---|---|---|
 | - | - | Project started from template | 0% | Phase 0 |
 | 2026-11-29T06:57:00Z | Gemini 4 Hydrogen | Completed Phase 0 scaffold, pinned deps, verified ruff/mypy/pytest (100% coverage) | 5% | Phase 1: domain models and data YAML |
+| 2026-11-29T07:04:00Z | Gemini 4 Hydrogen | Completed Phase 1 domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage | 25% | Phase 2: Open-Meteo adapters and TTL cache |

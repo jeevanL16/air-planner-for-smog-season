@@ -1,0 +1,325 @@
+version: "0.1.0"
+
+interventions:
+  - id: "close_windows_peak"
+    category: "indoor"
+    title_key: "intervention.close_windows_peak"
+    applies_when:
+      min_aqi_category: "moderate"
+      ventilation_in: ["open"]
+    change:
+      close_windows_peak: true
+    effort: "none"
+    cost: "free"
+    evidence_note: "Keeping windows shut outside the cleanest 2-hour afternoon window lowers outdoor PM2.5 infiltration."
+    source_url: null
+    confidence: "low"
+
+  - id: "open_windows_best_window"
+    category: "indoor"
+    title_key: "intervention.open_windows_best_window"
+    applies_when:
+      ventilation_in: ["closed"]
+    change: null
+    effort: "none"
+    cost: "free"
+    evidence_note: "Cross-ventilating briefly only during the cleanest afternoon hours avoids indoor CO2 build-up at lower PM2.5."
+    source_url: null
+    confidence: "low"
+
+  - id: "run_purifier_continuous"
+    category: "indoor"
+    title_key: "intervention.run_purifier_continuous"
+    applies_when:
+      min_aqi_category: "moderate"
+      purifier_in: ["hepa", "diy_box"]
+      max_purifier_hours: 18
+    change:
+      set_purifier_hours: 22
+    effort: "none"
+    cost: "low"
+    evidence_note: "Running your purifier continuously in the main occupied room lowers steady-state indoor PM2.5."
+    source_url: null
+    confidence: "low"
+
+  - id: "build_diy_filter_box"
+    category: "indoor"
+    title_key: "intervention.build_diy_filter_box"
+    applies_when:
+      min_aqi_category: "poor"
+      purifier_in: ["none"]
+    change:
+      set_purifier: "diy_box"
+      set_purifier_hours: 16
+    effort: "medium"
+    cost: "low"
+    evidence_note: "A box fan sealed to a high-grade MERV/HEPA filter panel provides low-cost indoor particulate removal."
+    source_url: null
+    confidence: "low"
+
+  - id: "use_kitchen_exhaust"
+    category: "indoor"
+    title_key: "intervention.use_kitchen_exhaust"
+    applies_when: {}
+    change: null
+    effort: "none"
+    cost: "free"
+    evidence_note: "Running a kitchen chimney or exhaust fan while frying or boiling vents cooking aerosols directly outside."
+    source_url: null
+    confidence: "low"
+
+  - id: "stop_indoor_smoke"
+    category: "indoor"
+    title_key: "intervention.stop_indoor_smoke"
+    applies_when:
+      requires_indoor_smoke: true
+    change:
+      clear_indoor_smoke: true
+    effort: "low"
+    cost: "free"
+    evidence_note: "Eliminating incense, mosquito coils, and indoor smoking removes a major indoor fine-particle spike."
+    source_url: null
+    confidence: "low"
+
+  - id: "wet_mop_dust"
+    category: "indoor"
+    title_key: "intervention.wet_mop_dust"
+    applies_when: {}
+    change: null
+    effort: "low"
+    cost: "free"
+    evidence_note: "Wet mopping captures settled dust instead of resuspending coarse and fine particles back into room air."
+    source_url: null
+    confidence: "low"
+
+  - id: "seal_door_gaps"
+    category: "indoor"
+    title_key: "intervention.seal_door_gaps"
+    applies_when:
+      min_aqi_category: "poor"
+    change:
+      indoor_infiltration_reduction: 0.15
+    effort: "low"
+    cost: "low"
+    evidence_note: "Weatherstripping or placing rolled damp towels under door gaps slows outdoor smog leakage indoors."
+    source_url: null
+    confidence: "low"
+
+  - id: "create_clean_room"
+    category: "indoor"
+    title_key: "intervention.create_clean_room"
+    applies_when:
+      min_aqi_category: "very_poor"
+      requires_vulnerable_member: true
+    change:
+      close_windows_peak: true
+      set_purifier: "hepa"
+      set_purifier_hours: 20
+    effort: "medium"
+    cost: "medium"
+    evidence_note: "Keeping one bedroom sealed with continuous filtration protects infants, elders, and sensitive members."
+    source_url: null
+    confidence: "low"
+
+  - id: "move_exercise_best_window"
+    category: "routine"
+    title_key: "intervention.move_exercise_best_window"
+    applies_when:
+      min_aqi_category: "moderate"
+      exercise_not_none: true
+    change:
+      move_exercise_to_best_window: true
+    effort: "low"
+    cost: "free"
+    evidence_note: "Shifting walks or runs out of morning inversion peaks into the cleanest afternoon hours lowers inhaled dose."
+    source_url: null
+    confidence: "low"
+
+  - id: "move_exercise_indoors"
+    category: "routine"
+    title_key: "intervention.move_exercise_indoors"
+    applies_when:
+      min_aqi_category: "poor"
+      exercise_not_none: true
+    change:
+      move_exercise_indoors: true
+    effort: "low"
+    cost: "free"
+    evidence_note: "Exercising indoors during Poor or worse air avoids high-ventilation inhalation of peak outdoor PM2.5."
+    source_url: null
+    confidence: "low"
+
+  - id: "wear_n95_outdoors"
+    category: "routine"
+    title_key: "intervention.wear_n95_outdoors"
+    applies_when:
+      min_aqi_category: "moderate"
+      mask_not_n95: true
+    change:
+      set_mask: "n95"
+    effort: "low"
+    cost: "low"
+    evidence_note: "A well-sealed N95/KN95 respirator filters fine particles during commutes and errands where cloth masks leak."
+    source_url: null
+    confidence: "low"
+
+  - id: "limit_vulnerable_outdoor"
+    category: "routine"
+    title_key: "intervention.limit_vulnerable_outdoor"
+    applies_when:
+      min_aqi_category: "poor"
+      requires_vulnerable_member: true
+    change:
+      reduce_outdoor_hours_fraction: 0.5
+    effort: "low"
+    cost: "free"
+    evidence_note: "Reducing non-essential outdoor time for children under 5, elders 65+, and sensitive groups cuts daily intake."
+    source_url: null
+    confidence: "low"
+
+  - id: "shift_errands_timing"
+    category: "routine"
+    title_key: "intervention.shift_errands_timing"
+    applies_when:
+      min_aqi_category: "poor"
+    change: null
+    effort: "low"
+    cost: "free"
+    evidence_note: "Scheduling errands and school trips outside early-morning and late-evening peak hours avoids worst smog."
+    source_url: null
+    confidence: "low"
+
+  - id: "swap_to_metro"
+    category: "sustainable"
+    title_key: "intervention.swap_to_metro"
+    applies_when:
+      commute_mode_in: ["car", "two_wheeler"]
+      min_commute_minutes: 10
+    change:
+      set_commute_mode: "metro"
+    effort: "medium"
+    cost: "low"
+    evidence_note: "Taking the metro cuts roadside PM2.5 exposure and avoids tailpipe exhaust emissions."
+    source_url: null
+    confidence: "low"
+
+  - id: "swap_to_bus"
+    category: "sustainable"
+    title_key: "intervention.swap_to_bus"
+    applies_when:
+      commute_mode_in: ["car", "two_wheeler"]
+      min_commute_minutes: 10
+    change:
+      set_commute_mode: "bus"
+    effort: "medium"
+    cost: "free"
+    evidence_note: "Public buses reduce per-passenger CO2e emissions compared with driving a private car."
+    source_url: "https://shaktifoundation.in/wp-content/uploads/2017/06/WRI-2015-India-Specific-Road-Transport-Emission-Factors.pdf"
+    confidence: "medium"
+
+  - id: "carpool_commute"
+    category: "sustainable"
+    title_key: "intervention.carpool_commute"
+    applies_when:
+      commute_mode_in: ["car"]
+      min_commute_minutes: 10
+    change: null
+    effort: "medium"
+    cost: "free"
+    evidence_note: "Sharing rides lowers per-person fuel burn and local corridor traffic emissions."
+    source_url: null
+    confidence: "low"
+
+  - id: "switch_cooking_lpg_induction"
+    category: "sustainable"
+    title_key: "intervention.switch_cooking_lpg_induction"
+    applies_when:
+      cooking_fuel_in: ["biomass"]
+    change:
+      set_cooking_fuel: "induction"
+    effort: "high"
+    cost: "medium"
+    evidence_note: "Replacing solid biomass cooking with induction or LPG dramatically reduces indoor smoke and PM2.5."
+    source_url: null
+    confidence: "low"
+
+  - id: "stop_engine_idling"
+    category: "sustainable"
+    title_key: "intervention.stop_engine_idling"
+    applies_when:
+      commute_mode_in: ["car", "two_wheeler"]
+    change: null
+    effort: "none"
+    cost: "free"
+    evidence_note: "Switching off your engine during red lights longer than 20 seconds cuts idling tailpipe smoke."
+    source_url: null
+    confidence: "low"
+
+  - id: "check_vehicle_puc"
+    category: "sustainable"
+    title_key: "intervention.check_vehicle_puc"
+    applies_when:
+      commute_mode_in: ["car", "two_wheeler"]
+    change: null
+    effort: "low"
+    cost: "low"
+    evidence_note: "Maintaining a valid Pollution Under Control check and clean air filter keeps vehicle emissions down."
+    source_url: null
+    confidence: "low"
+
+  - id: "use_inverter_over_genset"
+    category: "sustainable"
+    title_key: "intervention.use_inverter_over_genset"
+    applies_when:
+      min_aqi_category: "moderate"
+    change: null
+    effort: "low"
+    cost: "medium"
+    evidence_note: "Using battery inverter backup during outages avoids local diesel generator soot near residential windows."
+    source_url: null
+    confidence: "low"
+
+  - id: "community_stop_waste_burning"
+    category: "community"
+    title_key: "intervention.community_stop_waste_burning"
+    applies_when: {}
+    change: null
+    effort: "low"
+    cost: "free"
+    evidence_note: "Coordinate with your RWA or school group to compost dry leaves and ban open garbage burning."
+    source_url: null
+    confidence: "low"
+
+  - id: "community_genset_dust_control"
+    category: "community"
+    title_key: "intervention.community_genset_dust_control"
+    applies_when: {}
+    change: null
+    effort: "low"
+    cost: "free"
+    evidence_note: "Ask building management to sprinkle water before sweeping driveways and enforce diesel genset discipline."
+    source_url: null
+    confidence: "low"
+
+  - id: "community_shared_clean_room"
+    category: "community"
+    title_key: "intervention.community_shared_clean_room"
+    applies_when:
+      min_aqi_category: "poor"
+    change: null
+    effort: "medium"
+    cost: "medium"
+    evidence_note: "Propose a shared HEPA-filtered common room in your apartment block or school for elders and children."
+    source_url: null
+    confidence: "low"
+
+  - id: "health_watch_symptoms"
+    category: "health"
+    title_key: "intervention.health_watch_symptoms"
+    applies_when: {}
+    change: null
+    effort: "none"
+    cost: "free"
+    evidence_note: "Watch for coughing, wheezing, chest tightness, or shortness of breath, and talk to a doctor if symptoms occur. This is not medical advice."
+    source_url: null
+    confidence: "low"

@@ -1,0 +1,251 @@
+# India CPCB National Air Quality Index (NAQI) health breakpoints.
+# Severe (>250 PM2.5 etc.) has no closed upper limit in the CPCB flat table; operational
+# upper bounds for the 401-500 Severe segment cap at 500 and are documented in docs/DECISIONS.md.
+source_url: "https://cpcb.nic.in/National-Air-Quality-Index/"
+retrieved_on: "2026-11-29"
+
+pollutants:
+  pm2_5:
+    unit: "ug/m3"
+    averaging_hours: 24
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 30
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 31
+        bp_hi: 60
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 61
+        bp_hi: 90
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 91
+        bp_hi: 120
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 121
+        bp_hi: 250
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 251
+        bp_hi: 380
+
+  pm10:
+    unit: "ug/m3"
+    averaging_hours: 24
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 50
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 51
+        bp_hi: 100
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 101
+        bp_hi: 250
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 251
+        bp_hi: 350
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 351
+        bp_hi: 430
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 431
+        bp_hi: 550
+
+  no2:
+    unit: "ug/m3"
+    averaging_hours: 24
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 40
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 41
+        bp_hi: 80
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 81
+        bp_hi: 180
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 181
+        bp_hi: 280
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 281
+        bp_hi: 400
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 401
+        bp_hi: 550
+
+  o3:
+    unit: "ug/m3"
+    averaging_hours: 8
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 50
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 51
+        bp_hi: 100
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 101
+        bp_hi: 168
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 169
+        bp_hi: 208
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 209
+        bp_hi: 748
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 749
+        bp_hi: 950
+
+  co:
+    unit: "mg/m3"
+    averaging_hours: 8
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0.0
+        bp_hi: 1.0
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 1.1
+        bp_hi: 2.0
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 2.1
+        bp_hi: 10.0
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 10.1
+        bp_hi: 17.0
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 17.1
+        bp_hi: 34.0
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 34.1
+        bp_hi: 50.0
+
+  so2:
+    unit: "ug/m3"
+    averaging_hours: 24
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 40
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 41
+        bp_hi: 80
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 81
+        bp_hi: 380
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 381
+        bp_hi: 800
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 801
+        bp_hi: 1600
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 1601
+        bp_hi: 2100
+
+  nh3:
+    unit: "ug/m3"
+    averaging_hours: 24
+    bands:
+      - category: "good"
+        i_lo: 0
+        i_hi: 50
+        bp_lo: 0
+        bp_hi: 200
+      - category: "satisfactory"
+        i_lo: 51
+        i_hi: 100
+        bp_lo: 201
+        bp_hi: 400
+      - category: "moderate"
+        i_lo: 101
+        i_hi: 200
+        bp_lo: 401
+        bp_hi: 800
+      - category: "poor"
+        i_lo: 201
+        i_hi: 300
+        bp_lo: 801
+        bp_hi: 1200
+      - category: "very_poor"
+        i_lo: 301
+        i_hi: 400
+        bp_lo: 1201
+        bp_hi: 1800
+      - category: "severe"
+        i_lo: 401
+        i_hi: 500
+        bp_lo: 1801
+        bp_hi: 2400
