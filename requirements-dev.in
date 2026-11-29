@@ -1,0 +1,10 @@
+-r requirements.txt
+ruff
+mypy
+types-PyYAML
+types-cachetools
+pytest
+pytest-asyncio
+pytest-cov
+respx
+pip-audit
