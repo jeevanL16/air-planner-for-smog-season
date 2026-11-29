@@ -689,7 +689,7 @@ legend {
   max-width: 40rem;
 }
 
-@media (max-width: 39.99rem) {
+@media (max-width: 40rem) {
   .ribbon-strip {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.25rem;

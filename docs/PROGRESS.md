@@ -156,8 +156,8 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 57 / 57 | 2026-11-29 |
-| Coverage overall / domain | 96.19% / 98.14% | 2026-11-29 |
+| Tests passed / total | 64 Python + 3 JS / 67 | 2026-11-29 |
+| Coverage overall / domain | 95.09% / 98.37% | 2026-11-29 |
 | ruff check and format | passed (41 files) | 2026-11-29 |
 | mypy --strict | passed (28 source files) | 2026-11-29 |
 | pip-audit | passed (No known vulnerabilities found) | 2026-11-29 |
@@ -209,3 +209,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T09:25:00Z | Gemini 4 Hydrogen | Task 6 API/template: made action bodies number-free (impact carried structurally), updated README traceability & tests | 98% | Task 7: what-if debounce, abort, Clear all, retry |
 | 2026-11-29T09:28:00Z | Gemini 4 Hydrogen | Task 7 UI what-if: 24px checkboxes, no numbers before tick, 300ms debounce, AbortController, Clear all & Retry buttons | 98% | Task 8: legend 3x2, tip list, states, print |
 | 2026-11-29T09:32:00Z | Gemini 4 Hydrogen | Task 8 UI legend/tips/print: 6-col desktop / 3x2 mobile legend, 1rem tip list, A4 table print stylesheet | 98% | Task 9: multi-viewport & keyboard verification |
+| 2026-11-29T09:47:00Z | Gemini 4 Hydrogen | Task 9 verify: Delhi EN/HI verified at 320/768/1280/1920 & 200% zoom, keyboard-only, 0 console/CSP errors; 64 pytest + 3 node tests pass | 98% | Human review of Hindi strings, assumptions, and Space secrets |
