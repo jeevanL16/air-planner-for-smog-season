@@ -87,6 +87,11 @@ def create_app(
         """Return liveness status with no external dependencies."""
         return {"status": "ok"}
 
+    @application.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        """Return empty 204 response so browsers do not log 404 console errors."""
+        return Response(status_code=204)
+
     @application.get("/", include_in_schema=False, response_model=None)
     def serve_index() -> Response:
         index_path = _STATIC_DIR / "index.html"

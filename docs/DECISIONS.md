@@ -22,3 +22,11 @@ This log captures choices made when implementing the specification in `build.md`
 - **Hindi strings need human review**: All Hindi UI copy, day summaries, headlines, community messages, and 25 intervention templates in `src/saans/llm/templates.py` (and `static/i18n/hi.json`) are natural-register drafts written by an AI assistant and require native-speaker review before public launch.
 - **Number guard technical tokens**: `llm/number_guard.py` normalizes Devanagari digits (`०–९`) and strips fixed product/chemical tokens (`N95`, `KN95`, `PM2.5`, `PM10`, `CO2e`, `CO2`, `NO2`, `SO2`, `O3`, `NH3`, and Hindi equivalents) before validating that every numeric quantity in LLM output matches the deterministic engine's numbers.
 - **Per-provider circuit breaker**: `llm/chain.py` skips any provider for 60 seconds after 2 consecutive failures (`429`, `5xx`, timeout, or invalid schema) without retrying the same provider in a request.
+
+## 2026-11-29 — Phase 5: Frontend, UX, and accessibility
+
+- **Self-hosted typography**: Obtained official `AtkinsonHyperlegible-Regular.woff2`, `AtkinsonHyperlegible-Bold.woff2`, and `OFL.txt` directly from `googlefonts/atkinson-hyperlegible` (~51 KB total) so runtime makes zero external font requests, paired with system Devanagari fallback stack.
+- **Single `<h1>` landmark**: A single `<h1 id="page-heading">` updates cleanly between the onboarding title and the plan headline sentence, ensuring strict single-`h1` heading order.
+- **Mobile 44×44 px touch ribbon**: Below `36rem`, the 24-hour day ribbon switches to a 6-column × 4-row grid so every interactive hour cell remains >= 44 px wide/tall at `320px` viewport width without horizontal overflow.
+- **Category non-colour encoding & WCAG contrast**: Every category pairs distinct border styles and text markers (`G`, `S`, `M`, `P`, `VP`, `SV`) with full localized text and chooses `#FFFFFF` vs `#14232C` ink per category background to achieve >= 5.0:1 contrast (exceeding the 4.5:1 WCAG AA requirement).
+- **Empty favicon**: `<link rel="icon" href="data:," />` and `/favicon.ico` `204` prevent spurious browser console 404 errors under strict CSP (`img-src 'self' data:`).

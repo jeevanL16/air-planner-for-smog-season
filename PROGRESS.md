@@ -4,8 +4,8 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T07:17:00Z by Gemini 4 Hydrogen
-**Overall:** 64% complete | **Status:** IN_PROGRESS
+**Last updated:** 2026-11-29T07:24:00Z by Gemini 4 Hydrogen
+**Overall:** 84% complete | **Status:** IN_PROGRESS
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
 ---
@@ -14,11 +14,11 @@
 
 | Field | Value |
 |---|---|
-| Current phase | 5 |
-| Last completed step | Phase 4 complete (API routes, schemas, security middleware; 51/51 tests pass at 95.86% coverage) |
-| In progress (exact file or function) | Phase 5: live browser verification of `static/index.html`, `static/app.css`, `static/app.js`, `static/i18n/{en,hi}.json` |
-| **Next action (one concrete step)** | Phase 5: design CSS tokens, self-hosted or system font setup, and accessible HTML/CSS/JS frontend |
-| Branch and last commit | main, Phase 4 API & security |
+| Current phase | 6 |
+| Last completed step | Phase 5 complete (UI, tokens, fonts, i18n, print CSS, live Chromium checks + 55/55 pytest at 95.92% coverage) |
+| In progress (exact file or function) | Phase 6: `Dockerfile`, `.dockerignore`, `SECURITY.md`, `docs/*`, `README.md`, `.github/workflows/ci.yml` |
+| **Next action (one concrete step)** | Phase 6: create `Dockerfile`, `.dockerignore`, `SECURITY.md`, documentation, `README.md`, and complete CI workflow |
+| Branch and last commit | main, Phase 5 frontend & accessibility |
 | Uncommitted work | none |
 | Remote `origin` configured and pushed | yes (`https://github.com/jeevanL16/air-planner-for-smog-season.git`) |
 | Blockers | none |
@@ -35,9 +35,9 @@
 | 1 | Domain engine and data | 20 | 14 / 14 | done | `make check`, domain coverage >= 95% | passed (97.48%) | a089ec7 |
 | 2 | Adapters and cache | 10 | 7 / 8 | done (P2 stretch deferred) | `make check` | passed (33/33) | 0759530 |
 | 3 | LLM chain, guard, templates | 15 | 10 / 10 | done | `make check`, plan works with `LLM_PROVIDERS=none` | passed (41/41) | 2d0f0a2 |
-| 4 | API and security | 15 | 9 / 9 | done | `make check`, security tests pass | passed (51/51) | Phase 4 API & security |
-| 5 | Frontend, UX, accessibility | 20 | 0 / 17 | in progress | manual checks below, contrast test | not run | - |
-| 6 | Docs, Docker, CI, deploy | 10 | 0 / 11 | not started | `docker build`, `docker run`, CI green | not run | - |
+| 4 | API and security | 15 | 9 / 9 | done | `make check`, security tests pass | passed (51/51) | 967fddc |
+| 5 | Frontend, UX, accessibility | 20 | 17 / 17 | done | Chromium CDP checks, contrast test, `make check` | passed (55/55) | Phase 5 frontend |
+| 6 | Docs, Docker, CI, deploy | 10 | 0 / 11 | in progress | `docker build`, `docker run`, CI green | not run | - |
 | 7 | Final audit and cleanup | 5 | 0 / 8 | not started | audit checklist | not run | - |
 
 ---
@@ -109,23 +109,23 @@ Tick an item only when it is committed and verified. If an item is half done, le
 - [x] Security tests (unknown fields, bad lat/lon, oversize, bad lang, 429, headers, no secrets in logs)
 
 ### Phase 5: Frontend, UX, accessibility
-- [ ] CSS tokens (colours, type scale, two radii) in `app.css`
-- [ ] Fonts self-hosted with licence (or documented system-font fallback)
-- [ ] `index.html` landmarks, one h1, skip link, lang attribute
-- [ ] Onboarding form (fieldset/legend, defaults, location search and pick)
-- [ ] Headline sentence from the engine
-- [ ] Day ribbon with keyboard navigation and accessible names
-- [ ] Table equivalent of the ribbon
-- [ ] Plan list with impact statements
-- [ ] What-if panel (calls `/whatif`, polite live region)
-- [ ] i18n `en.json` and `hi.json` with identical keys, language toggle
-- [ ] localStorage profile with "Forget my details"
-- [ ] States: first visit, loading, error, stale data, basic mode, no data
-- [ ] Print stylesheet (one-page A4)
-- [ ] Share-with-your-building message and copy button
-- [ ] Contrast test from the token file passes
-- [ ] Size budgets met (JS <= 30 KB, CSS <= 20 KB)
-- [ ] Manual checks done: 320 px width, 200% zoom, keyboard only, no CSP errors in the console, none of the build.md 7.3 patterns present
+- [x] CSS tokens (colours, type scale, two radii) in `app.css`
+- [x] Fonts self-hosted with licence (or documented system-font fallback)
+- [x] `index.html` landmarks, one h1, skip link, lang attribute
+- [x] Onboarding form (fieldset/legend, defaults, location search and pick)
+- [x] Headline sentence from the engine
+- [x] Day ribbon with keyboard navigation and accessible names
+- [x] Table equivalent of the ribbon
+- [x] Plan list with impact statements
+- [x] What-if panel (calls `/whatif`, polite live region)
+- [x] i18n `en.json` and `hi.json` with identical keys, language toggle
+- [x] localStorage profile with "Forget my details"
+- [x] States: first visit, loading, error, stale data, basic mode, no data
+- [x] Print stylesheet (one-page A4)
+- [x] Share-with-your-building message and copy button
+- [x] Contrast test from the token file passes
+- [x] Size budgets met (JS <= 30 KB, CSS <= 20 KB)
+- [x] Manual checks done: 320 px width, 200% zoom, keyboard only, no CSP errors in the console, none of the build.md 7.3 patterns present
 
 ### Phase 6: Docs, Docker, CI, deploy
 - [ ] `Dockerfile` (non-root, port 7860, HEALTHCHECK) and `.dockerignore`
@@ -156,9 +156,9 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 51 / 51 | 2026-11-29 |
-| Coverage overall / domain | 95.86% / 97.48% | 2026-11-29 |
-| ruff check and format | passed (40 files) | 2026-11-29 |
+| Tests passed / total | 55 / 55 | 2026-11-29 |
+| Coverage overall / domain | 95.92% / 97.48% | 2026-11-29 |
+| ruff check and format | passed (41 files) | 2026-11-29 |
 | mypy --strict | passed (28 source files) | 2026-11-29 |
 | pip-audit | not run yet | - |
 | docker build and run | not run yet (docker CLI absent locally) | - |
@@ -197,3 +197,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T07:06:30Z | Gemini 4 Hydrogen | Completed Phase 2 Open-Meteo adapters & stale TTL cache; 33/33 tests pass | 34% | Phase 3: LLM chain, number guard, templates |
 | 2026-11-29T07:12:00Z | Gemini 4 Hydrogen | Completed Phase 3 LLM chain, number guard, bilingual templates; 41/41 tests pass | 49% | Phase 4: API routes and security middleware |
 | 2026-11-29T07:17:00Z | Gemini 4 Hydrogen | Completed Phase 4 FastAPI routes, schemas, security middleware; 51/51 tests pass | 64% | Phase 5: Frontend UI, tokens, i18n, accessibility |
+| 2026-11-29T07:24:00Z | Gemini 4 Hydrogen | Completed Phase 5 UI, self-hosted Atkinson fonts, i18n, Chromium CDP + 55/55 pytest checks | 84% | Phase 6: Docs, Dockerfile, complete CI, README |

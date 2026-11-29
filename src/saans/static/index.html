@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Saans — Clean-air planner for winter smog</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/static/app.css" />
   </head>
   <body>
@@ -37,8 +38,9 @@
           <span id="error-text"></span>
         </div>
 
-        <section id="onboarding-section" class="form-column" aria-labelledby="onboarding-heading">
-          <h1 id="onboarding-heading">Clean-air plan for your household today</h1>
+        <h1 id="page-heading">Clean-air plan for your household today</h1>
+
+        <section id="onboarding-section" class="form-column" aria-labelledby="page-heading">
           <p id="onboarding-intro">
             Enter your city and a few home details to get today's hourly clean-air plan.
           </p>
@@ -208,8 +210,7 @@
           <div id="loading-ribbon" class="ribbon-strip" aria-hidden="true"></div>
         </section>
 
-        <section id="plan-section" class="hidden" aria-labelledby="plan-headline">
-          <h1 id="plan-headline"></h1>
+        <section id="plan-section" class="hidden" aria-labelledby="page-heading">
           <div class="aqi-meta-line">
             <span id="aqi-reading"></span>
             <span id="aqi-badge" class="cat-badge hidden"></span>

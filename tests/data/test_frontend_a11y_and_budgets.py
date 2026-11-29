@@ -73,9 +73,23 @@ def test_static_assets_respect_size_budgets_and_csp_hygiene() -> None:
     assert "onclick=" not in html_text.lower()
     assert html_text.count("<script") == 1
     assert 'src="/static/app.js"' in html_text
-    assert "innerHTML" not in js_bytes.decode("utf-8")
+    assert ".innerhtml" not in js_bytes.decode("utf-8").lower()
     assert not _EMOJI_RE.search(html_text)
     assert not _EMOJI_RE.search(js_bytes.decode("utf-8"))
+
+    # Landmarks, skip link, single h1 in onboarding/plan, no AI-generated patterns
+    assert "<header" in html_text
+    assert "<main" in html_text
+    assert "<nav" in html_text
+    assert "<footer" in html_text
+    assert html_text.count("<h1") == 1
+    assert 'href="#main-content"' in html_text
+    assert "<fieldset>" in html_text and "<legend" in html_text
+    assert "ai-powered" not in html_text.lower()
+    assert "text-transform: uppercase" not in css_bytes.decode("utf-8").lower()
+    assert "linear-gradient" not in css_bytes.decode("utf-8").lower()
+    assert "radial-gradient" not in css_bytes.decode("utf-8").lower()
+    assert "backdrop-filter" not in css_bytes.decode("utf-8").lower()
 
     # Self-hosted font files and OFL license present
     assert (_STATIC_DIR / "fonts" / "AtkinsonHyperlegible-Regular.woff2").is_file()

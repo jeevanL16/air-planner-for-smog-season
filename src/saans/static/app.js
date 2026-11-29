@@ -86,7 +86,6 @@ function applyStaticLabels() {
     "skip-link": "skip_to_main",
     "brand-name": "app_name",
     "change-location-btn": "change_location",
-    "onboarding-heading": "onboarding_heading",
     "onboarding-intro": "onboarding_intro",
     "legend-location": "location_legend",
     "label-city": "city_label",
@@ -192,6 +191,9 @@ function applyStaticLabels() {
 
   const tableExpanded = el("toggle-table-btn").getAttribute("aria-expanded") === "true";
   el("toggle-table-btn").textContent = tableExpanded ? t("view_as_ribbon") : t("view_as_table");
+  if (!state.lastPlan || el("plan-section").classList.contains("hidden")) {
+    el("page-heading").textContent = t("onboarding_heading");
+  }
 }
 
 /** @param {string} selectId @param {Record<string, string>} optMap */
@@ -381,7 +383,7 @@ async function handleGeocodeSearch(query) {
 /** @param {any} plan */
 function renderPlan(plan) {
   state.lastPlan = plan;
-  el("plan-headline").textContent = plan.headline;
+  el("page-heading").textContent = plan.headline;
   el("plan-summary").textContent = plan.summary;
 
   const badge = el("aqi-badge");
@@ -710,6 +712,7 @@ async function init() {
   el("change-location-btn").addEventListener("click", () => {
     el("plan-section").classList.add("hidden");
     el("onboarding-section").classList.remove("hidden");
+    el("page-heading").textContent = t("onboarding_heading");
     el("city-input").focus();
   });
 
@@ -738,6 +741,7 @@ async function init() {
     el("location-bar").classList.add("hidden");
     el("plan-section").classList.add("hidden");
     el("onboarding-section").classList.remove("hidden");
+    el("page-heading").textContent = t("onboarding_heading");
     el("candidate-list").textContent = "";
     el("pick-place-prompt").classList.add("hidden");
     announce(t("details_forgotten"));
