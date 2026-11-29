@@ -612,6 +612,15 @@ legend {
   margin-bottom: 0.2rem;
 }
 
+.action-effect {
+  font-size: var(--text-sm);
+  color: var(--ink);
+  font-weight: 700;
+  margin: 0.35rem 0 0;
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--action);
+}
+
 .whatif-panel {
   background-color: var(--panel-bg);
   padding: 1.15rem 1.2rem;

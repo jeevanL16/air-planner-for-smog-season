@@ -135,5 +135,8 @@
   "whatif_opt_move_exercise_best_window": "Move exercise to best window",
   "whatif_opt_move_exercise_indoors": "Move exercise indoors",
   "whatif_opt_swap_to_metro": "Take the metro instead",
-  "estimate_label": "estimate"
+  "estimate_label": "estimate",
+  "effect_line": "Effect: you breathe {delta} less ({share}). {cig_before} cigarettes' worth a day becomes {cig_after}",
+  "effect_co2_suffix": " Cuts {co2} kg CO₂e per day.",
+  "effect_co2_only": "Effect: cuts {co2} kg CO₂e per day."
 }

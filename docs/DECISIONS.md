@@ -30,6 +30,7 @@ This log captures choices made when implementing the specification in `build.md`
 - **Mobile 44×44 px touch ribbon**: Below `36rem`, the 24-hour day ribbon switches to a 6-column × 4-row grid so every interactive hour cell remains >= 44 px wide/tall at `320px` viewport width without horizontal overflow.
 - **Category non-colour encoding & WCAG contrast**: Every category pairs distinct border styles and text markers (`G`, `S`, `M`, `P`, `VP`, `SV`) with full localized text and chooses `#FFFFFF` vs `#14232C` ink per category background to achieve >= 5.0:1 contrast (exceeding the 4.5:1 WCAG AA requirement).
 - **Empty favicon**: `<link rel="icon" href="data:," />` and `/favicon.ico` `204` prevent spurious browser console 404 errors under strict CSP (`img-src 'self' data:`).
+- **Western digits in both languages**: `src/saans/static/format.js` formats all numbers with Western digits (`0–9`) in both English and Hindi for quick numeric scannability across AQI, µg/m³, and cigarette equivalents.
 
 ## 2026-11-29 — Phase 7: Final audit & cleanup
 

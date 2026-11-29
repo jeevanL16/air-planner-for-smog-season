@@ -1,7 +1,7 @@
 PYTHON ?= python
 PIP ?= pip
 
-.PHONY: install dev lint typecheck test check docker
+.PHONY: install dev lint typecheck test test-js check docker
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -19,7 +19,10 @@ typecheck:
 test:
 	pytest -m "not e2e" --cov=src/saans --cov-fail-under=85
 
-check: lint typecheck test
+test-js:
+	node --test tests/js/*.test.mjs
+
+check: lint typecheck test test-js
 
 docker:
 	docker build -t saans:local .

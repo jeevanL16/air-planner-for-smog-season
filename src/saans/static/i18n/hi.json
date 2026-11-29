@@ -135,5 +135,8 @@
   "whatif_opt_move_exercise_best_window": "कसरत सबसे साफ समय में करें",
   "whatif_opt_move_exercise_indoors": "कसरत घर के अंदर करें",
   "whatif_opt_swap_to_metro": "मेट्रो से सफ़र करें",
-  "estimate_label": "अनुमान"
+  "estimate_label": "अनुमान",
+  "effect_line": "असर: आप रोज़ {delta} कम साँस में लेते हैं ({share})। {cig_before} सिगरेट प्रतिदिन का असर घटकर {cig_after} हो जाता है",
+  "effect_co2_suffix": " रोज़ाना {co2} kg CO₂e बचत।",
+  "effect_co2_only": "असर: रोज़ाना {co2} kg CO₂e बचत।"
 }

@@ -205,3 +205,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T09:14:00Z | Gemini 4 Hydrogen | Task 2 UI ribbon: 24x1 desktop (56px), 4x6 mobile periods, axis ticks, Now/Past markers, best bar, caption | 98% | Task 3: text >=14px, contrast, header, Devanagari |
 | 2026-11-29T09:18:00Z | Gemini 4 Hydrogen | Task 3 UI text/header: contrast pairs verified, 2px focus ring, 30ch place ellipsis, lang="hi" toggle & Devanagari line-height 1.75 | 98% | Task 4: single status line, summary, basic note |
 | 2026-11-29T09:20:00Z | Gemini 4 Hydrogen | Task 4 UI status: single AQI status line with 60s relative timer, calm basic-wording note next to plan list | 98% | Task 5: format.js, node --test, Effect line |
+| 2026-11-29T09:22:00Z | Gemini 4 Hydrogen | Task 5 UI formatting: added static/format.js, tests/js/format.test.mjs, make test-js, CI step, and structured Effect line | 98% | Task 6: number-free action body & README traceability |

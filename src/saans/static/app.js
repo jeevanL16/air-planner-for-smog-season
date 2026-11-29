@@ -3,6 +3,8 @@
  * Saans frontend ES module: plain DOM, no libraries, strict textContent DOM updates.
  */
 
+import { formatCigs, formatShare, formatUgm3 } from "/static/format.js";
+
 const STORAGE_KEY = "saans_profile_v1";
 
 /** @type {Record<string, string>} */
@@ -609,6 +611,35 @@ function handleRibbonKey(ev, idx, cells) {
   cells[nextIdx].focus();
 }
 
+/** @param {any} impact @returns {string} */
+function buildEffectText(impact) {
+  if (!impact) {
+    return "";
+  }
+  const est = impact.confidence === "low" ? ` (${t("estimate_label")})` : "";
+  const co2 =
+    impact.co2e_kg_per_day_delta > 0
+      ? ` ${formatOneDecimalOrWhole(impact.co2e_kg_per_day_delta)}`
+      : "";
+  if (impact.delta_ugm3 > 0) {
+    const main = t("effect_line", {
+      delta: formatUgm3(impact.delta_ugm3, state.lang),
+      share: formatShare(impact.delta_pct, state.lang),
+      cig_before: formatCigs(impact.cigarette_equiv_before, state.lang),
+      cig_after: formatCigs(impact.cigarette_equiv_after, state.lang),
+    });
+    const co2Part =
+      impact.co2e_kg_per_day_delta > 0
+        ? t("effect_co2_suffix", { co2: co2.trim() })
+        : "";
+    return `${main}${est}.${co2Part}`;
+  }
+  if (impact.co2e_kg_per_day_delta > 0) {
+    return `${t("effect_co2_only", { co2: co2.trim() })}${est}`;
+  }
+  return "";
+}
+
 /** @param {any} plan */
 function renderActions(plan) {
   const list = el("actions-list");
@@ -619,15 +650,16 @@ function renderActions(plan) {
     const title = document.createElement("div");
     title.className = "action-title";
     title.textContent = act.title;
-    if (act.confidence === "low" && act.impact) {
-      const est = document.createElement("span");
-      est.className = "muted";
-      est.textContent = ` (${t("estimate_label")})`;
-      title.appendChild(est);
-    }
     const body = document.createElement("p");
     body.textContent = act.body;
     li.append(title, body);
+    const effectText = buildEffectText(act.impact);
+    if (effectText) {
+      const effect = document.createElement("p");
+      effect.className = "action-effect";
+      effect.textContent = effectText;
+      li.appendChild(effect);
+    }
     list.appendChild(li);
   }
 }
