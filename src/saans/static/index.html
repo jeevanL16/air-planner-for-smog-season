@@ -212,14 +212,12 @@
 
         <section id="plan-section" class="hidden" aria-labelledby="page-heading">
           <div class="aqi-meta-line">
-            <span id="aqi-reading"></span>
             <span id="aqi-badge" class="cat-badge hidden"></span>
-            <span id="updated-label" class="muted"></span>
+            <span id="aqi-status-text"></span>
           </div>
           <p id="plan-summary"></p>
 
           <div id="stale-banner" class="notice-bar hidden" role="status"></div>
-          <p id="basic-mode-note" class="muted hidden"></p>
 
           <section class="ribbon-section" aria-labelledby="ribbon-heading">
             <div class="ribbon-header">
@@ -268,6 +266,7 @@
           <div class="plan-columns">
             <section class="plan-main-col" aria-labelledby="actions-heading">
               <h2 id="actions-heading">What to do today</h2>
+              <p id="basic-mode-note" class="muted hidden"></p>
               <ol id="actions-list" class="action-list"></ol>
             </section>
 

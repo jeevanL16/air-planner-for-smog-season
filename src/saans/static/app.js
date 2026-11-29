@@ -394,33 +394,51 @@ async function handleGeocodeSearch(query) {
   }
 }
 
-/** @param {any} plan */
-function renderPlan(plan) {
-  state.lastPlan = plan;
-  el("page-heading").textContent = plan.headline;
-  el("plan-summary").textContent = plan.summary;
+/** @type {number | null} */
+let statusTimerId = null;
 
+/** @param {any} plan */
+function updateStatusLine(plan) {
+  const minsAgo = Math.max(0, Math.round((Date.now() - Date.parse(plan.updated_at)) / 60000));
+  const updatedText =
+    minsAgo <= 1 ? t("updated_just_now") : t("updated_mins_ago", { mins: minsAgo });
   const badge = el("aqi-badge");
   if (plan.aqi !== null && plan.category) {
     const catName = t(`cat_${plan.category}`);
-    el("aqi-reading").textContent = `${t("aqi_label_prefix")} ${plan.aqi}`;
     badge.textContent = `${catName} (${CAT_MARKERS[plan.category] || ""})`;
     badge.className = `cat-badge cat-${plan.category}`;
+    el("aqi-status-text").textContent = t("aqi_status_line", {
+      aqi: plan.aqi,
+      category: catName,
+      updated: updatedText,
+    });
   } else {
-    el("aqi-reading").textContent = t("aqi_unavailable");
     badge.className = "cat-badge hidden";
+    el("aqi-status-text").textContent = `${t("aqi_unavailable")} ${updatedText}`;
   }
-
-  const minsAgo = Math.max(0, Math.round((Date.now() - Date.parse(plan.updated_at)) / 60000));
-  el("updated-label").textContent =
-    minsAgo <= 1 ? t("updated_just_now") : t("updated_mins_ago", { mins: minsAgo });
-
   if (plan.stale) {
     el("stale-banner").textContent = t("stale_notice", { mins: minsAgo || 30 });
     el("stale-banner").classList.remove("hidden");
   } else {
     el("stale-banner").classList.add("hidden");
   }
+}
+
+/** @param {any} plan */
+function renderPlan(plan) {
+  state.lastPlan = plan;
+  el("page-heading").textContent = plan.headline;
+  el("plan-summary").textContent = plan.summary;
+
+  updateStatusLine(plan);
+  if (statusTimerId !== null) {
+    window.clearInterval(statusTimerId);
+  }
+  statusTimerId = window.setInterval(() => {
+    if (state.lastPlan) {
+      updateStatusLine(state.lastPlan);
+    }
+  }, 60000);
 
   if (plan.narration_mode === "basic") {
     el("basic-mode-note").textContent = t("basic_mode_notice");
