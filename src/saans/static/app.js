@@ -3,7 +3,7 @@
  * Saans frontend ES module: plain DOM, no libraries, strict textContent DOM updates.
  */
 
-import { formatCigs, formatShare, formatUgm3 } from "/static/format.js";
+import { formatCigs, formatShare, formatUgm3 } from "./format.js";
 
 const STORAGE_KEY = "saans_profile_v1";
 
@@ -88,51 +88,21 @@ async function loadTranslations(lang) {
 
 function applyStaticLabels() {
   const map = {
-    "skip-link": "skip_to_main",
-    "brand-name": "app_name",
-    "change-location-btn": "change_location",
-    "onboarding-intro": "onboarding_intro",
-    "legend-location": "location_legend",
-    "label-city": "city_label",
-    "search-btn": "search_button",
-    "pick-place-prompt": "pick_place_prompt",
-    "legend-household": "household_legend",
-    "label-child-u5": "child_under_5",
-    "label-child-5-17": "child_5_17",
-    "label-adult": "adults",
-    "label-elder": "elders_65_plus",
-    "label-asthma": "asthma_or_lung",
-    "label-heart": "heart_condition",
-    "label-pregnancy": "pregnancy",
-    "legend-home": "home_legend",
-    "label-ventilation": "ventilation_label",
-    "label-cooling": "cooling_label",
-    "label-purifier": "purifier_label",
-    "label-purifier-hours": "purifier_hours",
-    "label-cooking": "cooking_label",
-    "label-indoor-smoke": "indoor_smoke",
-    "legend-mobility": "mobility_legend",
-    "label-commute-mode": "commute_mode_label",
-    "label-commute-minutes": "commute_minutes_label",
-    "label-exercise": "exercise_label",
-    "label-exercise-minutes": "exercise_minutes_label",
-    "label-exercise-time": "exercise_time_label",
-    "label-mask": "mask_label",
-    "get-plan-btn": "submit_plan",
-    "loading-text": "loading_readings",
-    "ribbon-heading": "ribbon_heading",
-    "ribbon-table-caption": "ribbon_table_caption",
-    "th-hour": "table_col_hour",
-    "th-category": "table_col_category",
-    "th-pm25": "table_col_pm25",
-    "th-aqi": "table_col_aqi",
-    "th-window": "table_col_window",
-    "actions-heading": "actions_heading",
-    "whatif-heading": "whatif_heading",
-    "whatif-clear-btn": "whatif_clear",
-    "whatif-retry-btn": "whatif_retry",
-    "community-heading": "community_heading",
-    "community-copy-btn": "copy_message",
+    "skip-link": "skip_to_main", "brand-name": "app_name", "change-location-btn": "change_location",
+    "onboarding-intro": "onboarding_intro", "legend-location": "location_legend", "label-city": "city_label",
+    "search-btn": "search_button", "pick-place-prompt": "pick_place_prompt", "legend-household": "household_legend",
+    "label-child-u5": "child_under_5", "label-child-5-17": "child_5_17", "label-adult": "adults",
+    "label-elder": "elders_65_plus", "label-asthma": "asthma_or_lung", "label-heart": "heart_condition",
+    "label-pregnancy": "pregnancy", "legend-home": "home_legend", "label-ventilation": "ventilation_label",
+    "label-cooling": "cooling_label", "label-purifier": "purifier_label", "label-purifier-hours": "purifier_hours",
+    "label-cooking": "cooking_label", "label-indoor-smoke": "indoor_smoke", "legend-mobility": "mobility_legend",
+    "label-commute-mode": "commute_mode_label", "label-commute-minutes": "commute_minutes_label", "label-exercise": "exercise_label",
+    "label-exercise-minutes": "exercise_minutes_label", "label-exercise-time": "exercise_time_label", "label-mask": "mask_label",
+    "get-plan-btn": "submit_plan", "loading-text": "loading_readings", "ribbon-heading": "ribbon_heading",
+    "ribbon-table-caption": "ribbon_table_caption", "th-hour": "table_col_hour", "th-category": "table_col_category",
+    "th-pm25": "table_col_pm25", "th-aqi": "table_col_aqi", "th-window": "table_col_window",
+    "actions-heading": "actions_heading", "whatif-heading": "whatif_heading", "whatif-clear-btn": "whatif_clear",
+    "whatif-retry-btn": "whatif_retry", "community-heading": "community_heading", "community-copy-btn": "copy_message",
     "health-heading": "health_heading",
     "grap-heading": "grap_heading",
     "print-btn": "print_plan",
@@ -153,49 +123,18 @@ function applyStaticLabels() {
   const cityInput = /** @type {HTMLInputElement} */ (el("city-input"));
   cityInput.placeholder = t("city_placeholder");
 
-  applySelectLabels("ventilation", {
-    open: "ventilation_open",
-    closed: "ventilation_closed",
-  });
-  applySelectLabels("cooling", {
-    none: "cooling_none",
-    fan: "cooling_fan",
-    ac: "cooling_ac",
-  });
-  applySelectLabels("purifier", {
-    none: "purifier_none",
-    hepa: "purifier_hepa",
-    diy_box: "purifier_diy_box",
-  });
-  applySelectLabels("cooking-fuel", {
-    lpg: "cooking_lpg",
-    induction: "cooking_induction",
-    biomass: "cooking_biomass",
-  });
-  applySelectLabels("commute-mode", {
-    walk_cycle: "mode_walk_cycle",
-    two_wheeler: "mode_two_wheeler",
-    car: "mode_car",
-    bus: "mode_bus",
-    metro: "mode_metro",
-    work_from_home: "mode_work_from_home",
-  });
-  applySelectLabels("exercise-intensity", {
-    none: "exercise_none",
-    walk: "exercise_walk",
-    run_or_sport: "exercise_run_or_sport",
-  });
-  applySelectLabels("exercise-time", {
-    early_morning: "time_early_morning",
-    morning: "time_morning",
-    afternoon: "time_afternoon",
-    evening: "time_evening",
-  });
-  applySelectLabels("mask-type", {
-    none: "mask_none",
-    cloth: "mask_cloth",
-    n95: "mask_n95",
-  });
+  for (const [sel, opts] of Object.entries({
+    ventilation: { open: "ventilation_open", closed: "ventilation_closed" },
+    cooling: { none: "cooling_none", fan: "cooling_fan", ac: "cooling_ac" },
+    purifier: { none: "purifier_none", hepa: "purifier_hepa", diy_box: "purifier_diy_box" },
+    "cooking-fuel": { lpg: "cooking_lpg", induction: "cooking_induction", biomass: "cooking_biomass" },
+    "commute-mode": { walk_cycle: "mode_walk_cycle", two_wheeler: "mode_two_wheeler", car: "mode_car", bus: "mode_bus", metro: "mode_metro", work_from_home: "mode_work_from_home" },
+    "exercise-intensity": { none: "exercise_none", walk: "exercise_walk", run_or_sport: "exercise_run_or_sport" },
+    "exercise-time": { early_morning: "time_early_morning", morning: "time_morning", afternoon: "time_afternoon", evening: "time_evening" },
+    "mask-type": { none: "mask_none", cloth: "mask_cloth", n95: "mask_n95" },
+  })) {
+    applySelectLabels(sel, opts);
+  }
 
   const tableExpanded = el("toggle-table-btn").getAttribute("aria-expanded") === "true";
   el("toggle-table-btn").textContent = tableExpanded ? t("view_as_ribbon") : t("view_as_table");
@@ -214,10 +153,16 @@ function applySelectLabels(selectId, optMap) {
   }
 }
 
+/** @param {string} id @returns {HTMLInputElement} */
+const inp = (id) => /** @type {any} */ (el(id));
+
 function readProfileFromForm() {
-  const intVal = (id) => Math.max(0, Number.parseInt(el(id).value, 10) || 0);
-  const strVal = (id) => el(id).value;
-  const boolVal = (id) => el(id).checked;
+  /** @param {string} id */
+  const intVal = (id) => Math.max(0, Number.parseInt(inp(id).value, 10) || 0);
+  /** @param {string} id */
+  const strVal = (id) => inp(id).value;
+  /** @param {string} id */
+  const boolVal = (id) => inp(id).checked;
 
   return {
     household: {
@@ -250,12 +195,15 @@ function readProfileFromForm() {
   };
 }
 
+/** @param {Record<string, any>} profile */
 function writeProfileToForm(profile) {
+  /** @param {string} id @param {unknown} val */
   const setVal = (id, val) => {
-    el(id).value = String(val);
+    inp(id).value = String(val);
   };
+  /** @param {string} id @param {unknown} val */
   const setCheck = (id, val) => {
-    el(id).checked = Boolean(val);
+    inp(id).checked = Boolean(val);
   };
   if (profile.household) {
     setVal("child-under-5", profile.household.child_under_5 ?? 0);
@@ -289,21 +237,13 @@ function writeProfileToForm(profile) {
 }
 
 function saveLocalState() {
-  const payload = {
-    lang: state.lang,
-    location: state.selectedLocation,
-    profile: readProfileFromForm(),
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: state.lang, location: state.selectedLocation, profile: readProfileFromForm() }));
 }
 
 function restoreLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
@@ -312,9 +252,7 @@ function restoreLocalState() {
 /** @param {number} hour @returns {string} */
 function formatHour12(hour) {
   const mod = hour % 24;
-  const suffix = mod < 12 ? "am" : "pm";
-  const num = mod % 12 === 0 ? 12 : mod % 12;
-  return `${num} ${suffix}`;
+  return `${mod % 12 === 0 ? 12 : mod % 12} ${mod < 12 ? "am" : "pm"}`;
 }
 
 /** @param {number} startHour @param {number} endHour @returns {string} */
@@ -323,9 +261,7 @@ function formatHourRange12(startHour, endHour) {
 }
 
 /** @param {number} hour @returns {string} */
-function formatHourRange(hour) {
-  return formatHourRange12(hour, hour + 1);
-}
+const formatHourRange = (hour) => formatHourRange12(hour, hour + 1);
 
 function renderLoadingSkeleton() {
   const strip = el("loading-ribbon");
@@ -378,7 +314,7 @@ async function handleGeocodeSearch(query) {
       return;
     }
     el("pick-place-prompt").classList.remove("hidden");
-    candidates.forEach((cand, idx) => {
+    candidates.forEach((/** @type {any} */ cand, /** @type {number} */ idx) => {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
@@ -486,9 +422,11 @@ function renderRibbonAndTable(plan) {
   tbody.textContent = "";
 
   const nowHour = getLocationNowHour(plan);
+  /** @type {Record<number, string>} */
   const periodKeys = { 0: "period_night", 6: "period_morning", 12: "period_afternoon", 18: "period_evening" };
+  /** @type {HTMLButtonElement[]} */
   const cells = [];
-  (plan.hourly_ribbon || []).forEach((item, idx) => {
+  (plan.hourly_ribbon || []).forEach((/** @type {any} */ item, /** @type {number} */ idx) => {
     if (periodKeys[item.hour_local]) {
       const pLabel = document.createElement("div");
       pLabel.className = "ribbon-period-label";
