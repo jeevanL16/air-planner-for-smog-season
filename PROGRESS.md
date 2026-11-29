@@ -16,7 +16,7 @@
 |---|---|
 | Current phase | 5 |
 | Last completed step | Phase 4 complete (API routes, schemas, security middleware; 51/51 tests pass at 95.86% coverage) |
-| In progress (exact file or function) | Phase 5: `static/app.css`, `static/index.html`, `static/app.js`, `static/i18n/{en,hi}.json` |
+| In progress (exact file or function) | Phase 5: live browser verification of `static/index.html`, `static/app.css`, `static/app.js`, `static/i18n/{en,hi}.json` |
 | **Next action (one concrete step)** | Phase 5: design CSS tokens, self-hosted or system font setup, and accessible HTML/CSS/JS frontend |
 | Branch and last commit | main, Phase 4 API & security |
 | Uncommitted work | none |
