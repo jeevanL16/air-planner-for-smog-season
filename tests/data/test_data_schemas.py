@@ -1,6 +1,7 @@
 """Schema, citation, and architectural boundary tests for YAML data catalogs."""
 
 import ast
+import re
 from pathlib import Path
 
 from saans.domain.catalog import (
@@ -65,3 +66,17 @@ def test_domain_imports_nothing_from_api_adapters_or_llm() -> None:
                     assert not alias.name.startswith(forbidden_prefixes)
             elif isinstance(node, ast.ImportFrom) and node.module:
                 assert not node.module.startswith(forbidden_prefixes)
+
+
+def test_readme_traceability_paths_and_tests_exist() -> None:
+    readme = Path("README.md").read_text(encoding="utf-8")
+    code_paths = re.findall(r"`(src/[^`]+)`", readme)
+    test_refs = re.findall(r"`(tests/[^`:]+)::([^`]+)`", readme)
+
+    assert len(code_paths) >= 8
+    assert len(test_refs) >= 8
+    for path_str in code_paths:
+        assert Path(path_str).exists(), f"Traceability path missing: {path_str}"
+    for test_file, test_name in test_refs:
+        source = Path(test_file).read_text(encoding="utf-8")
+        assert f"def {test_name}(" in source, f"Missing {test_name} in {test_file}"

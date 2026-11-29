@@ -32,5 +32,19 @@ jobs:
       - name: Typecheck
         run: mypy --strict src
 
-      - name: Test with coverage gate
-        run: pytest -m "not e2e" --cov=src/saans --cov-fail-under=85
+      - name: Test with domain and overall coverage gates
+        run: |
+          pytest -m "not e2e" --cov=src/saans/domain --cov-fail-under=95
+          pytest -m "not e2e" --cov=src/saans --cov-fail-under=85
+
+      - name: Audit runtime dependencies
+        run: pip-audit -r requirements.txt
+
+      - name: Check tracked repo size is under 10 MB
+        run: |
+          TOTAL_BYTES=$(git ls-files -z | xargs -0 stat --printf="%s\n" | awk '{s+=$1} END {print s}')
+          echo "Tracked bytes: $TOTAL_BYTES"
+          test "$TOTAL_BYTES" -lt 10485760
+
+      - name: Verify Docker image builds
+        run: docker build -t saans:ci .
