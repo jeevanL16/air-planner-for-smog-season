@@ -208,3 +208,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T09:22:00Z | Gemini 4 Hydrogen | Task 5 UI formatting: added static/format.js, tests/js/format.test.mjs, make test-js, CI step, and structured Effect line | 98% | Task 6: number-free action body & README traceability |
 | 2026-11-29T09:25:00Z | Gemini 4 Hydrogen | Task 6 API/template: made action bodies number-free (impact carried structurally), updated README traceability & tests | 98% | Task 7: what-if debounce, abort, Clear all, retry |
 | 2026-11-29T09:28:00Z | Gemini 4 Hydrogen | Task 7 UI what-if: 24px checkboxes, no numbers before tick, 300ms debounce, AbortController, Clear all & Retry buttons | 98% | Task 8: legend 3x2, tip list, states, print |
+| 2026-11-29T09:32:00Z | Gemini 4 Hydrogen | Task 8 UI legend/tips/print: 6-col desktop / 3x2 mobile legend, 1rem tip list, A4 table print stylesheet | 98% | Task 9: multi-viewport & keyboard verification |

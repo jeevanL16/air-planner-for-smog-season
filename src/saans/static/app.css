@@ -541,8 +541,9 @@ legend {
 }
 
 .ribbon-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: start;
   gap: 0.5rem 0.65rem;
   font-size: 0.875rem;
   margin-top: 0.5rem;
@@ -609,10 +610,16 @@ legend {
 
 .action-title {
   font-weight: 700;
+  font-size: 1rem;
   margin-bottom: 0.2rem;
 }
 
-.action-effect {
+.action-item p {
+  font-size: 1rem;
+  margin: 0.25rem 0;
+}
+
+.action-item .action-effect {
   font-size: var(--text-sm);
   color: var(--ink);
   font-weight: 700;
@@ -706,6 +713,10 @@ legend {
   .ribbon-axis {
     display: none;
   }
+
+  .ribbon-legend {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -732,8 +743,22 @@ legend {
   .no-print,
   #onboarding-section,
   #whatif-panel,
-  #community-copy-btn {
+  #community-copy-btn,
+  #day-ribbon,
+  #ribbon-axis,
+  #ribbon-legend,
+  button {
     display: none !important;
+  }
+
+  #ribbon-table-wrap {
+    display: block !important;
+  }
+
+  .muted,
+  .action-effect {
+    color: #000000 !important;
+    border-left-color: #000000 !important;
   }
 
   .plan-columns {
