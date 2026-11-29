@@ -1,7 +1,7 @@
 PYTHON ?= python
 PIP ?= pip
 
-.PHONY: install dev lint typecheck test test-js check docker
+.PHONY: install dev lint typecheck test test-js check docker audit
 
 install:
 	$(PIP) install -r requirements-dev.txt
@@ -26,3 +26,6 @@ check: lint typecheck test test-js
 
 docker:
 	docker build -t saans:local .
+
+audit:
+	bash scripts/audit.sh

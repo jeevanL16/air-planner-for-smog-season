@@ -135,6 +135,7 @@ pytest==9.2.0
 pytest-asyncio==1.5.0
     # via -r requirements-dev.in
 pytest-cov==7.1.0
+pytest-socket==0.8.1
     # via -r requirements-dev.in
 python-dotenv==1.2.4
     # via

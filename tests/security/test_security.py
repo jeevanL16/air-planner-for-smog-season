@@ -38,13 +38,16 @@ def _assert_security_headers(response: httpx.Response | object) -> None:
 
 def test_security_headers_present_on_success_and_error_routes(client: TestClient) -> None:
     _assert_security_headers(client.get("/healthz"))
-    _assert_security_headers(client.get("/api/v1/meta"))
+    meta_resp = client.get("/api/v1/meta")
+    assert meta_resp.headers["Cache-Control"] == "no-store"
+    _assert_security_headers(meta_resp)
     root_resp = client.get("/")
     assert root_resp.headers["Cache-Control"] == "no-cache"
     _assert_security_headers(root_resp)
 
     bad_resp = client.post("/api/v1/plan", json={"lat": 200, "lon": 77})
     assert bad_resp.status_code == 422
+    assert bad_resp.headers["Cache-Control"] == "no-store"
     _assert_security_headers(bad_resp)
 
 
@@ -183,3 +186,36 @@ def test_access_logs_contain_no_secrets_profiles_or_coordinates(
     assert "77.209012" not in all_logs
     assert "asthma_or_lung" not in all_logs
     assert "SecretHomeTest" not in all_logs
+
+
+def test_outbound_http_only_targets_allowed_hosts() -> None:
+    """Verify application source code makes outbound HTTP calls only to allowlisted endpoints."""
+    import re
+    from pathlib import Path
+
+    allowed_domains = {
+        "air-quality-api.open-meteo.com",
+        "geocoding-api.open-meteo.com",
+        "api.groq.com",
+        "generativelanguage.googleapis.com",
+    }
+    src_dir = Path("src/saans")
+    url_pattern = re.compile(r"https://([a-zA-Z0-9.-]+)")
+    found_domains: set[str] = set()
+
+    for py_file in src_dir.rglob("*.py"):
+        text = py_file.read_text(encoding="utf-8")
+        for match in url_pattern.finditer(text):
+            domain = match.group(1)
+            # Ignore schema/urn links or attribution metadata URLs
+            if domain in {
+                "saans.invalid",
+                "huggingface.co",
+                "open-meteo.com",
+                "atmosphere.copernicus.eu",
+            }:
+                continue
+            found_domains.add(domain)
+
+    unexpected = found_domains - allowed_domains
+    assert not unexpected, f"Unexpected outbound HTTP endpoints found in source: {unexpected}"

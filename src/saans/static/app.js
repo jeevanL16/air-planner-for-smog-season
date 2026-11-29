@@ -142,45 +142,38 @@ function applySelectLabels(selectId, optMap) {
   }
 }
 
-/** @param {string} id @returns {HTMLInputElement} */
-const inp = (id) => /** @type {any} */ (el(id));
+const inp = (/** @type {string} */ id) => /** @type {any} */ (el(id));
 
 function readProfileFromForm() {
-  /** @param {string} id */
-  const intVal = (id) => Math.max(0, Number.parseInt(inp(id).value, 10) || 0);
-  /** @param {string} id */
-  const strVal = (id) => inp(id).value;
-  /** @param {string} id */
-  const boolVal = (id) => inp(id).checked;
-
+  const pInt = (/** @type {string} */ id, /** @type {number} */ max) => Math.min(max, Math.max(0, parseInt(inp(id).value, 10) || 0));
   return {
     household: {
-      child_under_5: intVal("child-under-5"),
-      child_5_17: intVal("child-5-17"),
-      adult: intVal("adult-count"),
-      elder_65_plus: intVal("elder-count"),
+      child_under_5: pInt("child-under-5", 20),
+      child_5_17: pInt("child-5-17", 20),
+      adult: pInt("adult-count", 20),
+      elder_65_plus: pInt("elder-count", 20),
     },
     conditions: {
-      asthma_or_lung: boolVal("cond-asthma"),
-      heart: boolVal("cond-heart"),
-      pregnancy: boolVal("cond-pregnancy"),
+      asthma_or_lung: inp("cond-asthma").checked,
+      heart: inp("cond-heart").checked,
+      pregnancy: inp("cond-pregnancy").checked,
     },
     home: {
-      ventilation: strVal("ventilation"),
-      cooling: strVal("cooling"),
-      purifier: strVal("purifier"),
-      purifier_hours: Math.min(24, intVal("purifier-hours")),
-      cooking_fuel: strVal("cooking-fuel"),
-      indoor_smoke: boolVal("indoor-smoke"),
+      ventilation: inp("ventilation").value,
+      cooling: inp("cooling").value,
+      purifier: inp("purifier").value,
+      purifier_hours: pInt("purifier-hours", 24),
+      cooking_fuel: inp("cooking-fuel").value,
+      indoor_smoke: inp("indoor-smoke").checked,
     },
     mobility: {
-      commute_mode: strVal("commute-mode"),
-      commute_minutes: Math.min(240, intVal("commute-minutes")),
-      exercise: strVal("exercise-intensity"),
-      exercise_minutes: Math.min(180, intVal("exercise-minutes")),
-      exercise_time: strVal("exercise-time"),
+      commute_mode: inp("commute-mode").value,
+      commute_minutes: pInt("commute-minutes", 240),
+      exercise: inp("exercise-intensity").value,
+      exercise_minutes: pInt("exercise-minutes", 180),
+      exercise_time: inp("exercise-time").value,
     },
-    mask: strVal("mask-type"),
+    mask: inp("mask-type").value,
   };
 }
 
@@ -238,19 +231,9 @@ function restoreLocalState() {
   }
 }
 
-/** @param {number} hour @returns {string} */
-function formatHour12(hour) {
-  const mod = hour % 24;
-  return `${mod % 12 === 0 ? 12 : mod % 12} ${mod < 12 ? "am" : "pm"}`;
-}
-
-/** @param {number} startHour @param {number} endHour @returns {string} */
-function formatHourRange12(startHour, endHour) {
-  return `${formatHour12(startHour)} to ${formatHour12(endHour)}`;
-}
-
-/** @param {number} hour @returns {string} */
-const formatHourRange = (hour) => formatHourRange12(hour, hour + 1);
+const formatHour12 = (/** @type {number} */ h) => `${(h % 24) % 12 || 12} ${(h % 24) < 12 ? "am" : "pm"}`;
+const formatHourRange12 = (/** @type {number} */ s, /** @type {number} */ e) => `${formatHour12(s)} to ${formatHour12(e)}`;
+const formatHourRange = (/** @type {number} */ h) => formatHourRange12(h, h + 1);
 
 function renderLoadingSkeleton() {
   const strip = el("loading-ribbon");
@@ -521,17 +504,11 @@ function renderRibbonAndTable(plan) {
 /** @param {KeyboardEvent} ev @param {number} idx @param {HTMLButtonElement[]} cells */
 function handleRibbonKey(ev, idx, cells) {
   let nextIdx = idx;
-  if (ev.key === "ArrowRight") {
-    nextIdx = (idx + 1) % cells.length;
-  } else if (ev.key === "ArrowLeft") {
-    nextIdx = (idx - 1 + cells.length) % cells.length;
-  } else if (ev.key === "Home") {
-    nextIdx = 0;
-  } else if (ev.key === "End") {
-    nextIdx = cells.length - 1;
-  } else {
-    return;
-  }
+  if (ev.key === "ArrowRight") nextIdx = (idx + 1) % cells.length;
+  else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + cells.length) % cells.length;
+  else if (ev.key === "Home") nextIdx = 0;
+  else if (ev.key === "End") nextIdx = cells.length - 1;
+  else return;
   ev.preventDefault();
   cells[idx].tabIndex = -1;
   cells[nextIdx].tabIndex = 0;
@@ -540,14 +517,9 @@ function handleRibbonKey(ev, idx, cells) {
 
 /** @param {any} impact @returns {string} */
 function buildEffectText(impact) {
-  if (!impact) {
-    return "";
-  }
+  if (!impact) return "";
   const est = impact.confidence === "low" ? ` (${t("estimate_label")})` : "";
-  const co2 =
-    impact.co2e_kg_per_day_delta > 0
-      ? ` ${formatOneDecimalOrWhole(impact.co2e_kg_per_day_delta)}`
-      : "";
+  const co2 = impact.co2e_kg_per_day_delta > 0 ? ` ${formatOneDecimalOrWhole(impact.co2e_kg_per_day_delta)}` : "";
   if (impact.delta_ugm3 > 0) {
     const main = t("effect_line", {
       delta: formatUgm3(impact.delta_ugm3, state.lang),
@@ -555,16 +527,9 @@ function buildEffectText(impact) {
       cig_before: formatCigs(impact.cigarette_equiv_before, state.lang),
       cig_after: formatCigs(impact.cigarette_equiv_after, state.lang),
     });
-    const co2Part =
-      impact.co2e_kg_per_day_delta > 0
-        ? t("effect_co2_suffix", { co2: co2.trim() })
-        : "";
-    return `${main}${est}.${co2Part}`;
+    return `${main}${est}.${impact.co2e_kg_per_day_delta > 0 ? t("effect_co2_suffix", { co2: co2.trim() }) : ""}`;
   }
-  if (impact.co2e_kg_per_day_delta > 0) {
-    return `${t("effect_co2_only", { co2: co2.trim() })}${est}`;
-  }
-  return "";
+  return impact.co2e_kg_per_day_delta > 0 ? `${t("effect_co2_only", { co2: co2.trim() })}${est}` : "";
 }
 
 /** @param {any} plan */

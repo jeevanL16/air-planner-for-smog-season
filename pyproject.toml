@@ -39,6 +39,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not e2e' --disable-socket --allow-hosts=127.0.0.1,localhost"
 markers = [
     "e2e: end-to-end browser accessibility tests (excluded from default runs)",
 ]

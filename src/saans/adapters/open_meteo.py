@@ -124,14 +124,9 @@ class OpenMeteoAirQualityClient(AirQualitySource):
         self._cache: StaleTTLCache[tuple[float, float], AirQualityForecast] = StaleTTLCache(
             maxsize=256, ttl_seconds=ttl_seconds
         )
+        self._in_flight: dict[tuple[float, float], asyncio.Task[AirQualityForecast]] = {}
 
-    async def get_forecast(self, lat: float, lon: float) -> AirQualityForecast:
-        """Fetch forecast for (lat, lon) rounded to 0.1 deg, using stale fallback on failure."""
-        key = (round(lat, 1), round(lon, 1))
-        cached = self._cache.get_fresh(key)
-        if cached is not None:
-            return cached
-
+    async def _fetch_and_cache(self, key: tuple[float, float]) -> AirQualityForecast:
         params: dict[str, str | int | float] = {
             "latitude": key[0],
             "longitude": key[1],
@@ -165,6 +160,24 @@ class OpenMeteoAirQualityClient(AirQualitySource):
             if stale is not None:
                 return stale.model_copy(update={"stale": True})
             raise
+
+    async def get_forecast(self, lat: float, lon: float) -> AirQualityForecast:
+        """Fetch forecast for (lat, lon) rounded to 0.1 deg, using stale fallback on failure."""
+        key = (round(lat, 1), round(lon, 1))
+        cached = self._cache.get_fresh(key)
+        if cached is not None:
+            return cached
+
+        existing_task = self._in_flight.get(key)
+        if existing_task is not None:
+            return await existing_task
+
+        task = asyncio.create_task(self._fetch_and_cache(key))
+        self._in_flight[key] = task
+        try:
+            return await task
+        finally:
+            self._in_flight.pop(key, None)
 
 
 class OpenMeteoGeocoder(Geocoder):

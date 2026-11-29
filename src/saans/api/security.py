@@ -82,7 +82,9 @@ def apply_security_headers(response: Response, settings: Settings, path: str) ->
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
-    if path in {"/", "/index.html"}:
+    if path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif path in {"/", "/index.html"}:
         response.headers["Cache-Control"] = "no-cache"
     elif path.startswith("/static/"):
         response.headers["Cache-Control"] = "public, max-age=86400"

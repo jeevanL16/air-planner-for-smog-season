@@ -6,5 +6,6 @@ types-cachetools
 pytest
 pytest-asyncio
 pytest-cov
+pytest-socket
 respx
 pip-audit
