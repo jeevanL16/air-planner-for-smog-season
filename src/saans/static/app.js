@@ -133,7 +133,7 @@ function applyStaticLabels() {
     "exercise-time": { early_morning: "time_early_morning", morning: "time_morning", afternoon: "time_afternoon", evening: "time_evening" },
     "mask-type": { none: "mask_none", cloth: "mask_cloth", n95: "mask_n95" },
   })) {
-    applySelectLabels(sel, /** @type {Record<string, string>} */ (opts));
+    applySelectLabels(sel, /** @type {any} */ (opts));
   }
 
   const tableExpanded = el("toggle-table-btn").getAttribute("aria-expanded") === "true";
