@@ -1,8 +1,4 @@
 // @ts-check
-/**
- * Saans frontend ES module: plain DOM, no libraries, strict textContent DOM updates.
- */
-
 import { formatCigs, formatShare, formatUgm3 } from "./format.js";
 
 const STORAGE_KEY = "saans_profile_v1";
@@ -103,16 +99,9 @@ function applyStaticLabels() {
     "th-pm25": "table_col_pm25", "th-aqi": "table_col_aqi", "th-window": "table_col_window",
     "actions-heading": "actions_heading", "whatif-heading": "whatif_heading", "whatif-clear-btn": "whatif_clear",
     "whatif-retry-btn": "whatif_retry", "community-heading": "community_heading", "community-copy-btn": "copy_message",
-    "health-heading": "health_heading",
-    "grap-heading": "grap_heading",
-    "print-btn": "print_plan",
-    "forget-btn": "forget_details",
-    "footer-data-label": "footer_data",
-    "method-toggle-btn": "footer_method",
-    "privacy-toggle-btn": "footer_privacy",
-    "footer-ai-note": "footer_ai_note",
-    "method-box": "method_details",
-    "privacy-box": "privacy_details",
+    "health-heading": "health_heading", "grap-heading": "grap_heading", "print-btn": "print_plan", "forget-btn": "forget_details",
+    "footer-data-label": "footer_data", "method-toggle-btn": "footer_method", "privacy-toggle-btn": "footer_privacy",
+    "footer-ai-note": "footer_ai_note", "method-box": "method_details", "privacy-box": "privacy_details",
   };
   for (const [domId, key] of Object.entries(map)) {
     const node = document.getElementById(domId);
@@ -751,29 +740,25 @@ async function fetchPlan() {
   el("loading-section").classList.remove("hidden");
   el("plan-section").classList.add("hidden");
 
+  const onFail = (/** @type {string} */ msg) => {
+    el("loading-section").classList.add("hidden");
+    if (el("plan-section").classList.contains("hidden")) el("page-heading").textContent = t("onboarding_heading");
+    showError(msg);
+  };
   try {
     const res = await fetch("/api/v1/plan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        lat: state.selectedLocation.lat,
-        lon: state.selectedLocation.lon,
-        place_name: state.selectedLocation.name,
-        lang: state.lang,
-        profile: readProfileFromForm(),
-      }),
+      body: JSON.stringify({ lat: state.selectedLocation.lat, lon: state.selectedLocation.lon, place_name: state.selectedLocation.name, lang: state.lang, profile: readProfileFromForm() }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      el("loading-section").classList.add("hidden");
-      showError(`${t("error_prefix")} ${err.detail || t("error_retry")}`);
+      onFail(`${t("error_prefix")} ${err.detail || t("error_retry")}`);
       return;
     }
-    const plan = await res.json();
-    renderPlan(plan);
+    renderPlan(await res.json());
   } catch {
-    el("loading-section").classList.add("hidden");
-    showError(`${t("error_prefix")} ${t("error_retry")}`);
+    onFail(`${t("error_prefix")} ${t("error_retry")}`);
   }
 }
 
