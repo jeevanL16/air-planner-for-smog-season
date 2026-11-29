@@ -4,8 +4,8 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T07:04:00Z by Gemini 4 Hydrogen
-**Overall:** 25% complete | **Status:** IN_PROGRESS
+**Last updated:** 2026-11-29T07:06:30Z by Gemini 4 Hydrogen
+**Overall:** 34% complete | **Status:** IN_PROGRESS
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
 ---
@@ -14,11 +14,11 @@
 
 | Field | Value |
 |---|---|
-| Current phase | 2 |
-| Last completed step | Phase 1 complete (domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage) |
-| In progress (exact file or function) | Phase 2: `src/saans/adapters/protocols.py` |
-| **Next action (one concrete step)** | Phase 2: verify Open-Meteo API parameters and build `protocols.py` and `cache.py` |
-| Branch and last commit | main, Phase 1 domain engine |
+| Current phase | 3 |
+| Last completed step | Phase 2 core complete (Open-Meteo AQ + geocoder, StaleTTLCache, 33/33 tests pass at 96.77% coverage) |
+| In progress (exact file or function) | Phase 3: `llm/providers.py`, `llm/chain.py`, `prompts/narrator.md` |
+| **Next action (one concrete step)** | Phase 3: implement OpenAI-compatible HTTP client (`llm/providers.py`) and failover chain (`llm/chain.py`) |
+| Branch and last commit | main, Phase 2 adapters |
 | Uncommitted work | none |
 | Remote `origin` configured and pushed | yes (`https://github.com/jeevanL16/air-planner-for-smog-season.git`) |
 | Blockers | none |
@@ -32,9 +32,9 @@
 | # | Phase | Weight | Tasks done / total | Status | Gate command | Gate result | Last commit |
 |---|---|---|---|---|---|---|---|
 | 0 | Scaffold | 5 | 11 / 11 | done | `make check` (ruff, mypy, pytest) | passed | 85c9221 |
-| 1 | Domain engine and data | 20 | 14 / 14 | done | `make check`, domain coverage >= 95% | passed (97.48%) | Phase 1 domain |
-| 2 | Adapters and cache | 10 | 0 / 8 | in progress | `make check` | not run | - |
-| 3 | LLM chain, guard, templates | 15 | 0 / 10 | not started | `make check`, plan works with `LLM_PROVIDERS=none` | not run | - |
+| 1 | Domain engine and data | 20 | 14 / 14 | done | `make check`, domain coverage >= 95% | passed (97.48%) | a089ec7 |
+| 2 | Adapters and cache | 10 | 7 / 8 | done (P2 stretch deferred) | `make check` | passed (33/33) | Phase 2 adapters |
+| 3 | LLM chain, guard, templates | 15 | 0 / 10 | in progress | `make check`, plan works with `LLM_PROVIDERS=none` | not run | - |
 | 4 | API and security | 15 | 0 / 9 | not started | `make check`, security tests pass | not run | - |
 | 5 | Frontend, UX, accessibility | 20 | 0 / 17 | not started | manual checks below, contrast test | not run | - |
 | 6 | Docs, Docker, CI, deploy | 10 | 0 / 11 | not started | `docker build`, `docker run`, CI green | not run | - |
@@ -76,13 +76,13 @@ Tick an item only when it is committed and verified. If an item is half done, le
 - [x] Domain coverage >= 95%
 
 ### Phase 2: Adapters and cache
-- [ ] `adapters/protocols.py` (AirQualitySource, Geocoder)
-- [ ] `adapters/cache.py` (TTL cache with stale reads)
-- [ ] `adapters/open_meteo.py` air quality (confirm parameter names in the docs)
-- [ ] Geocoding adapter
-- [ ] Timeouts, retries with backoff on 5xx, never retry 4xx
-- [ ] Stale-cache fallback and 503 path
-- [ ] `respx` tests including upstream failure
+- [x] `adapters/protocols.py` (AirQualitySource, Geocoder)
+- [x] `adapters/cache.py` (TTL cache with stale reads)
+- [x] `adapters/open_meteo.py` air quality (confirm parameter names in the docs)
+- [x] Geocoding adapter
+- [x] Timeouts, retries with backoff on 5xx, never retry 4xx
+- [x] Stale-cache fallback and 503 path
+- [x] `respx` tests including upstream failure
 - [ ] (Stretch, P2) `adapters/openaq.py` behind `OPENAQ_API_KEY`
 
 ### Phase 3: LLM chain, number guard, templates
@@ -156,10 +156,10 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 27 / 27 | 2026-11-29 |
-| Coverage overall / domain | 97.73% / 97.48% | 2026-11-29 |
-| ruff check and format | passed (23 files) | 2026-11-29 |
-| mypy --strict | passed (16 source files) | 2026-11-29 |
+| Tests passed / total | 33 / 33 | 2026-11-29 |
+| Coverage overall / domain | 96.77% / 97.48% | 2026-11-29 |
+| ruff check and format | passed (27 files) | 2026-11-29 |
+| mypy --strict | passed (19 source files) | 2026-11-29 |
 | pip-audit | not run yet | - |
 | docker build and run | not run yet (docker CLI absent locally) | - |
 | Repo size (MB) | < 0.1 MB | 2026-11-29 |
@@ -175,6 +175,7 @@ Tick an item only when it is committed and verified. If an item is half done, le
 ## Known issues and deferred work
 
 - Local environment has no `docker` or `make` binary installed; checks run directly via `.venv\Scripts\*` while `Makefile` and `Dockerfile` target CI/Linux/Hugging Face Spaces.
+- Phase 2 P2 stretch (`adapters/openaq.py`) deferred per `build.md` §4.2 until earlier phases are complete.
 
 ## Environment notes
 
@@ -192,3 +193,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | - | - | Project started from template | 0% | Phase 0 |
 | 2026-11-29T06:57:00Z | Gemini 4 Hydrogen | Completed Phase 0 scaffold, pinned deps, verified ruff/mypy/pytest (100% coverage) | 5% | Phase 1: domain models and data YAML |
 | 2026-11-29T07:04:00Z | Gemini 4 Hydrogen | Completed Phase 1 domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage | 25% | Phase 2: Open-Meteo adapters and TTL cache |
+| 2026-11-29T07:06:30Z | Gemini 4 Hydrogen | Completed Phase 2 Open-Meteo adapters & stale TTL cache; 33/33 tests pass | 34% | Phase 3: LLM chain, number guard, templates |
