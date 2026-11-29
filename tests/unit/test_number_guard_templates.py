@@ -4,10 +4,13 @@ from saans.domain.catalog import load_interventions
 from saans.domain.models import (
     AqiCategory,
     ConfidenceLevel,
+    ForecastWindowsResult,
     HeadlineSummary,
     ImpactResult,
     Language,
     RankedIntervention,
+    TimeWindow,
+    WindowPurpose,
 )
 from saans.llm.number_guard import check_text_numbers, extract_numbers, normalize_digits
 from saans.llm.templates import (
@@ -63,6 +66,8 @@ def test_every_intervention_has_english_and_hindi_templates() -> None:
             title, body = render_action_template(ranked, lang)
             assert len(title) > 4
             assert len(body) > 10
+            if lang == Language.EN:
+                assert "estimate" in body.lower()
 
 
 def test_headline_summary_and_community_messages_render_in_both_languages() -> None:
@@ -77,9 +82,90 @@ def test_headline_summary_and_community_messages_render_in_both_languages() -> N
     assert "11 am" in en_head and "2 pm to 4 pm" in en_head
     assert "11 बजे" in hi_head and "दोपहर 2 बजे से शाम 4 बजे" in hi_head
 
-    assert "276" in render_summary_template(276, AqiCategory.POOR, 118.0, Language.EN)
-    assert "276" in render_summary_template(276, AqiCategory.POOR, 118.0, Language.HI)
+    assert "118" in render_summary_template(276, AqiCategory.POOR, 118.4, Language.EN)
+    assert "Estimated Indian AQI" not in render_summary_template(
+        276, AqiCategory.POOR, 118.4, Language.EN
+    )
+    assert "118" in render_summary_template(276, AqiCategory.POOR, 118.4, Language.HI)
     assert "incomplete" in render_summary_template(None, None, 0.0, Language.EN)
     assert "पूरा नहीं" in render_summary_template(None, None, 0.0, Language.HI)
     assert "Delhi" in render_community_message("Delhi", 276, AqiCategory.POOR, Language.EN)
     assert "Delhi" in render_community_message("Delhi", 276, AqiCategory.POOR, Language.HI)
+
+
+def test_impact_line_rounds_numbers_and_uses_friendly_percentage_phrases() -> None:
+    from saans.llm.templates import format_impact_line
+
+    impact = ImpactResult(
+        baseline_ugm3=110.4,
+        after_ugm3=73.6,
+        delta_ugm3=36.8,
+        delta_pct=33.3,
+        cigarette_equiv_before=5.02,
+        cigarette_equiv_after=3.35,
+        co2e_kg_per_day_delta=0.0,
+        confidence=ConfidenceLevel.LOW,
+    )
+    en = format_impact_line(impact, Language.EN)
+    assert "37 µg/m³" in en
+    assert "about a third" in en
+    assert "5 to 3.4 cigarettes" in en
+    assert "36.8" not in en and "33.3" not in en
+
+
+def test_templates_use_engine_best_window_and_no_fixed_time_words() -> None:
+    best = TimeWindow(
+        purpose=WindowPurpose.EXERCISE,
+        start_hour=9,
+        end_hour=11,
+        mean_pm2_5_ugm3=45.0,
+        mean_aqi=75,
+        category=AqiCategory.SATISFACTORY,
+    )
+    worst = TimeWindow(
+        purpose=WindowPurpose.AVOID,
+        start_hour=16,
+        end_hour=18,
+        mean_pm2_5_ugm3=190.0,
+        mean_aqi=350,
+        category=AqiCategory.VERY_POOR,
+    )
+    windows = ForecastWindowsResult(
+        hourly_ribbon=[],
+        exercise=[best],
+        ventilate=[best],
+        commute=[best],
+        worst=worst,
+        headline=HeadlineSummary(
+            current_category=AqiCategory.MODERATE,
+            best_start_hour=9,
+            best_end_hour=11,
+        ),
+    )
+    for action_id in (
+        "close_windows_peak",
+        "open_windows_best_window",
+        "move_exercise_best_window",
+        "shift_errands_timing",
+    ):
+        ranked = RankedIntervention(
+            id=action_id,
+            category="routine",
+            title_key=action_id,
+            effort="low",
+            cost="free",
+            impact=None,
+            evidence_note="test",
+            source_url=None,
+            confidence=ConfidenceLevel.MEDIUM,
+        )
+        en_title, en_body = render_action_template(ranked, Language.EN, windows=windows)
+        hi_title, hi_body = render_action_template(ranked, Language.HI, windows=windows)
+        assert "9 am to 11 am" in en_body
+        assert "सुबह 9 बजे से सुबह 11 बजे" in hi_body
+        for fixed in ("afternoon", "midday", "morning", "night"):
+            assert fixed not in en_title.lower()
+            assert fixed not in en_body.lower()
+        for fixed_hi in ("दोपहर", "रात"):
+            assert fixed_hi not in hi_title
+            assert fixed_hi not in hi_body

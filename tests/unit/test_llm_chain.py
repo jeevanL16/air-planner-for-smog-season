@@ -64,7 +64,7 @@ async def test_narrator_works_with_llm_providers_none() -> None:
     )
 
     assert result.narration_mode == "basic"
-    assert "240" in result.summary
+    assert "95" in result.summary
     assert set(result.actions.keys()) == {a.id for a in bundle.actions}
 
 

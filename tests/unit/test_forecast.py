@@ -53,3 +53,37 @@ def test_missing_hours_do_not_crash_window_selection() -> None:
     result = analyze_day_forecast(_make_day(pm25))
     assert len(result.exercise) == 1
     assert result.exercise[0].start_hour == 14
+
+
+def test_ribbon_and_headline_reflect_pm10_dominant_pollutant() -> None:
+    base = datetime(2026, 11, 20, 0, 0, tzinfo=UTC)
+    hourly = [
+        HourlyPollutants(
+            timestamp=base + timedelta(hours=h),
+            pm2_5=25.0,  # Good if PM2.5-only
+            pm10=380.0,  # Very Poor (sub-index > 300)
+        )
+        for h in range(24)
+    ]
+    result = analyze_day_forecast(hourly)
+    assert result.hourly_ribbon[0].category == AqiCategory.VERY_POOR
+    assert result.headline.current_category == AqiCategory.VERY_POOR
+
+
+def test_windows_filter_from_current_hour_and_worst_requires_moderate_or_worse() -> None:
+    # Cleanest hours are 8-10 (35 ug/m3), but current_hour=12 -> must pick from 12 onward
+    pm25 = [150.0] * 24
+    pm25[8] = 35.0
+    pm25[9] = 35.0
+    pm25[16] = 65.0
+    pm25[17] = 65.0
+    result = analyze_day_forecast(_make_day(pm25), current_hour=12)
+    assert all(w.start_hour >= 12 for w in result.exercise)
+    assert all(w.start_hour >= 12 for w in result.ventilate)
+    assert all(w.start_hour >= 12 for w in result.commute)
+    assert result.exercise[0].start_hour == 16
+
+    # All Good/Satisfactory day -> worst must be None
+    clean_pm25 = [25.0] * 24
+    clean_result = analyze_day_forecast(_make_day(clean_pm25), current_hour=8)
+    assert clean_result.worst is None

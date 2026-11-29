@@ -101,13 +101,15 @@ def _collect_allowed_numbers(
     windows: ForecastWindowsResult,
     actions: list[RankedIntervention],
 ) -> list[int | float]:
-    nums: list[int | float] = [baseline_ugm3]
+    nums: list[int | float] = [baseline_ugm3, round(baseline_ugm3)]
     if aqi is not None:
         nums.append(aqi)
     for hour in (
         windows.headline.elevated_until_hour,
         windows.headline.best_start_hour,
         windows.headline.best_end_hour,
+        windows.worst.start_hour if windows.worst else None,
+        windows.worst.end_hour if windows.worst else None,
     ):
         if hour is not None:
             nums.extend([hour, hour % 12 or 12])
@@ -122,12 +124,19 @@ def _append_impact_numbers(nums: list[int | float], impact: ImpactResult | None)
     nums.extend(
         [
             impact.baseline_ugm3,
+            round(impact.baseline_ugm3),
             impact.after_ugm3,
+            round(impact.after_ugm3),
             impact.delta_ugm3,
+            round(impact.delta_ugm3),
             impact.delta_pct,
+            round(impact.delta_pct),
             impact.cigarette_equiv_before,
+            round(impact.cigarette_equiv_before, 1),
             impact.cigarette_equiv_after,
+            round(impact.cigarette_equiv_after, 1),
             impact.co2e_kg_per_day_delta,
+            round(impact.co2e_kg_per_day_delta, 1),
         ]
     )
 
@@ -233,10 +242,13 @@ class PlanNarrator:
         aqi: int | None,
         category: AqiCategory | None,
         baseline_ugm3: float,
+        windows: ForecastWindowsResult,
         actions: list[RankedIntervention],
         lang: Language,
     ) -> PlanNarrationResult:
-        rendered_actions = {item.id: render_action_template(item, lang) for item in actions}
+        rendered_actions = {
+            item.id: render_action_template(item, lang, windows=windows) for item in actions
+        }
         return PlanNarrationResult(
             summary=render_summary_template(aqi, category, baseline_ugm3, lang),
             actions=rendered_actions,
@@ -261,7 +273,7 @@ class PlanNarrator:
             return cached
 
         if not self._chain.has_active_providers:
-            return self._template_result(aqi, category, baseline_ugm3, actions, lang)
+            return self._template_result(aqi, category, baseline_ugm3, windows, actions, lang)
 
         expected_ids = [item.id for item in actions]
         user_payload = _build_llm_payload(
@@ -273,10 +285,12 @@ class PlanNarrator:
             validator=lambda raw: _is_valid_narration_json(raw, expected_ids),
         )
         if llm_response is None:
-            return self._template_result(aqi, category, baseline_ugm3, actions, lang)
+            return self._template_result(aqi, category, baseline_ugm3, windows, actions, lang)
 
         parsed = NarrationOutput.model_validate_json(_strip_json_fences(llm_response[1]))
-        result = _apply_number_guard(parsed, aqi, category, baseline_ugm3, actions, lang, allowed)
+        result = _apply_number_guard(
+            parsed, aqi, category, baseline_ugm3, windows, actions, lang, allowed
+        )
         self._cache[key] = result
         return result
 
@@ -294,6 +308,7 @@ def _apply_number_guard(
     aqi: int | None,
     category: AqiCategory | None,
     baseline_ugm3: float,
+    windows: ForecastWindowsResult,
     actions: list[RankedIntervention],
     lang: Language,
     allowed: list[int | float],
@@ -314,7 +329,7 @@ def _apply_number_guard(
             narrated_map[act.id] = (act.title, act.body)
             used_llm = True
         else:
-            narrated_map[act.id] = render_action_template(by_id[act.id], lang)
+            narrated_map[act.id] = render_action_template(by_id[act.id], lang, windows=windows)
 
     return PlanNarrationResult(
         summary=summary,

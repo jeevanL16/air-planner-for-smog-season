@@ -3,7 +3,7 @@
 import math
 from collections.abc import Sequence
 
-from saans.domain.aqi import aqi_to_category, compute_sub_index
+from saans.domain.aqi import aqi_to_category, compute_cpcb_aqi_for_instant, compute_sub_index
 from saans.domain.models import (
     AqiCategory,
     ForecastWindowsResult,
@@ -25,17 +25,6 @@ def _valid_pm25(value: float | None) -> float | None:
     if value is None or not math.isfinite(value) or value < 0.0:
         return None
     return value
-
-
-def _hour_pm25_aqi(pm25: float | None) -> tuple[int | None, AqiCategory | None]:
-    """Compute instantaneous PM2.5 AQI and category for a single hour."""
-    clean = _valid_pm25(pm25)
-    if clean is None:
-        return None, None
-    aqi = compute_sub_index("pm2_5", clean)
-    if aqi is None:
-        return None, None
-    return aqi, aqi_to_category(aqi)
 
 
 def _candidate_windows(
@@ -100,7 +89,9 @@ def _build_ribbon(
     for entry in sorted_hours:
         hour_local = entry.timestamp.hour
         clean_pm25 = _valid_pm25(entry.pm2_5)
-        aqi, category = _hour_pm25_aqi(clean_pm25)
+        aqi_result = compute_cpcb_aqi_for_instant(entry)
+        aqi = aqi_result.aqi if aqi_result is not None else None
+        category = aqi_result.category if aqi_result is not None else None
         in_best = (
             primary_best is not None
             and primary_best.start_hour <= hour_local < primary_best.end_hour
@@ -121,6 +112,7 @@ def _build_ribbon(
 def _compute_headline(
     ribbon: Sequence[HourlyRibbonEntry],
     primary_best: TimeWindow | None,
+    current_category: AqiCategory | None = None,
 ) -> HeadlineSummary:
     """Compute structured headline slots from today's hourly ribbon and best window."""
     elevated = {AqiCategory.POOR, AqiCategory.VERY_POOR, AqiCategory.SEVERE}
@@ -128,45 +120,60 @@ def _compute_headline(
         entry for entry in ribbon if 6 <= entry.hour_local <= 14 and entry.category in elevated
     ]
     elevated_until = (morning_elevated[-1].hour_local + 1) % 24 if morning_elevated else None
-    first_cat = next((entry.category for entry in ribbon if entry.category is not None), None)
+    resolved_cat = current_category or next(
+        (entry.category for entry in ribbon if entry.category is not None), None
+    )
     return HeadlineSummary(
-        current_category=first_cat,
+        current_category=resolved_cat,
         elevated_until_hour=elevated_until,
         best_start_hour=primary_best.start_hour if primary_best else None,
         best_end_hour=primary_best.end_hour if primary_best else None,
     )
 
 
-def analyze_day_forecast(day_hours: Sequence[HourlyPollutants]) -> ForecastWindowsResult:
+def analyze_day_forecast(
+    day_hours: Sequence[HourlyPollutants],
+    current_category: AqiCategory | None = None,
+    current_hour: int | None = None,
+) -> ForecastWindowsResult:
     """Compute hourly ribbon categories and ranked daytime windows for 24 local hours.
 
     Windows are contiguous >=2 h blocks between 06:00 and 21:00 local time.
+    When current_hour is provided, only windows starting at or after current_hour are considered.
     Ties break deterministically by earlier start_hour.
     """
     sorted_hours = sorted(day_hours, key=lambda h: h.timestamp)[:24]
+    daytime_min = (
+        max(_DAYTIME_START_HOUR, current_hour) if current_hour is not None else _DAYTIME_START_HOUR
+    )
+    commute_min = max(7, current_hour) if current_hour is not None else 7
     exercise = _select_non_overlapping(
         sorted(
-            _candidate_windows(sorted_hours, WindowPurpose.EXERCISE),
+            _candidate_windows(sorted_hours, WindowPurpose.EXERCISE, min_hour=daytime_min),
             key=lambda w: (w.mean_pm2_5_ugm3, w.start_hour),
         )
     )
     ventilate = _select_non_overlapping(
         sorted(
-            _candidate_windows(sorted_hours, WindowPurpose.VENTILATE),
+            _candidate_windows(sorted_hours, WindowPurpose.VENTILATE, min_hour=daytime_min),
             key=lambda w: (w.mean_pm2_5_ugm3, w.start_hour),
         )
     )
     commute = _select_non_overlapping(
         sorted(
-            _candidate_windows(sorted_hours, WindowPurpose.COMMUTE, min_hour=7),
+            _candidate_windows(sorted_hours, WindowPurpose.COMMUTE, min_hour=commute_min),
             key=lambda w: (w.mean_pm2_5_ugm3, w.start_hour),
         )
     )
     worst_raw = sorted(
-        _candidate_windows(sorted_hours, WindowPurpose.AVOID),
+        _candidate_windows(sorted_hours, WindowPurpose.AVOID, min_hour=daytime_min),
         key=lambda w: (-w.mean_pm2_5_ugm3, w.start_hour),
     )
-    worst = worst_raw[0] if worst_raw else None
+    worst = (
+        worst_raw[0]
+        if worst_raw and worst_raw[0].category not in {AqiCategory.GOOD, AqiCategory.SATISFACTORY}
+        else None
+    )
     primary_best = exercise[0] if exercise else (ventilate[0] if ventilate else None)
     ribbon = _build_ribbon(sorted_hours, primary_best)
 

@@ -107,8 +107,8 @@ body {
 }
 
 .page-shell {
-  max-width: 68rem;
-  margin: 0 auto;
+  max-width: 72rem;
+  margin-inline: auto;
   padding: 1rem 1.25rem 2.5rem;
 }
 
@@ -366,10 +366,11 @@ legend {
   font-size: var(--text-sm);
   font-weight: 700;
   border: 1px solid currentColor;
+  white-space: nowrap;
 }
 
 .ribbon-section {
-  max-width: 40rem;
+  width: 100%;
   margin-bottom: 1.5rem;
 }
 
@@ -394,7 +395,7 @@ legend {
 }
 
 .ribbon-cell {
-  min-height: 46px;
+  min-height: 48px;
   min-width: 0;
   padding: 0.25rem 0.1rem;
   border: 1px solid var(--ink-muted);
@@ -403,7 +404,7 @@ legend {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.1;
   cursor: pointer;
@@ -477,9 +478,10 @@ legend {
 .ribbon-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  font-size: 0.8125rem;
+  gap: 0.5rem 0.65rem;
+  font-size: 0.875rem;
   margin-top: 0.5rem;
+  align-items: center;
 }
 
 .table-wrap {
@@ -502,14 +504,14 @@ legend {
 
 .plan-columns {
   display: grid;
-  grid-template-columns: minmax(0, 40rem);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem 2.25rem;
   align-items: start;
 }
 
 @media (min-width: 64rem) {
   .plan-columns {
-    grid-template-columns: minmax(0, 40rem) minmax(18rem, 23rem);
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
   }
 }
 

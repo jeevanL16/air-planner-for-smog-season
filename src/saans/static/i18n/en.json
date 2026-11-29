@@ -118,5 +118,6 @@
   "whatif_opt_build_diy_filter_box": "Use a DIY box-fan filter",
   "whatif_opt_move_exercise_best_window": "Move exercise to best window",
   "whatif_opt_move_exercise_indoors": "Move exercise indoors",
-  "whatif_opt_swap_to_metro": "Take the metro instead"
+  "whatif_opt_swap_to_metro": "Take the metro instead",
+  "estimate_label": "estimate"
 }

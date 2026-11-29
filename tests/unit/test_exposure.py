@@ -97,3 +97,10 @@ def test_missing_hours_and_indoor_exercise_override() -> None:
         profile, pm25, overrides=ScheduleOverrides(exercise_indoors=True)
     ).average_breathed_ugm3
     assert indoor_ex < outdoor_ex
+
+
+def test_default_user_profile_values() -> None:
+    profile = UserProfile()
+    assert profile.home.indoor_smoke is False
+    assert profile.home.cooking_fuel == CookingFuel.LPG
+    assert profile.mask == MaskType.NONE

@@ -119,6 +119,33 @@ def test_grap_applies_only_inside_ncr_and_poor_or_worse() -> None:
     assert is_in_ncr_bbox(19.07, 72.88) is False
     assert is_in_ncr_bbox(26.91, 75.79) is False
 
+
+def test_good_and_satisfactory_aqi_have_no_smog_wording_and_at_most_three_tips() -> None:
+    from saans.domain.models import HeadlineSummary, Language
+    from saans.llm.templates import (
+        format_headline,
+        render_action_template,
+        render_summary_template,
+    )
+
+    pm25 = [20.0] * 24
+    profile = UserProfile(
+        mobility=MobilityProfile(commute_mode=CommuteMode.CAR, commute_minutes=30)
+    )
+    for cat, aqi in ((AqiCategory.GOOD, 35), (AqiCategory.SATISFACTORY, 80)):
+        bundle = select_recommendations(profile, cat, pm25)
+        assert 2 <= len(bundle.actions) <= 3
+        headline = format_headline(HeadlineSummary(current_category=cat), Language.EN)
+        summary = render_summary_template(aqi, cat, 15.0, Language.EN)
+        assert "air is fine today" in headline.lower()
+        assert "air is fine today" in summary.lower()
+        assert "smog" not in headline.lower()
+        assert "smog" not in summary.lower()
+        for act in bundle.actions:
+            title, body = render_action_template(act, Language.EN)
+            assert "smog" not in title.lower()
+            assert "smog" not in body.lower()
+
     assert evaluate_grap_advisory(28.61, 77.21, 180) is None
     assert evaluate_grap_advisory(19.07, 72.88, 420) is None
     assert evaluate_grap_advisory(28.61, 77.21, None) is None

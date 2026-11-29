@@ -41,6 +41,11 @@ def test_design_tokens_meet_wcag_aa_contrast_thresholds() -> None:
         ratio = _contrast_ratio(tokens[f"cat-{cat}-ink"], tokens[f"cat-{cat}"])
         assert ratio >= 4.5, f"Category {cat} contrast {ratio:.2f} below 4.5:1"
 
+    css_screen = (_STATIC_DIR / "app.css").read_text(encoding="utf-8").split("@media print")[0]
+    for val, unit in re.findall(r"font-size:\s*([0-9.]+)(rem|px)\s*;", css_screen):
+        px = float(val) * 16.0 if unit == "rem" else float(val)
+        assert px >= 14.0, f"Font size {val}{unit} ({px}px) is below 14px"
+
 
 def test_i18n_en_and_hi_have_identical_non_empty_keys() -> None:
     en = json.loads((_STATIC_DIR / "i18n" / "en.json").read_text(encoding="utf-8"))

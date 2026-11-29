@@ -19,6 +19,7 @@ interventions:
     category: "indoor"
     title_key: "intervention.open_windows_best_window"
     applies_when:
+      min_aqi_category: "moderate"
       ventilation_in: ["closed"]
     change: null
     effort: "none"

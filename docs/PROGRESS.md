@@ -4,7 +4,7 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T07:32:00Z by Gemini 4 Hydrogen
+**Last updated:** 2026-11-29T08:17:00Z by Gemini 4 Hydrogen
 **Overall:** 98% complete (100% of P0/P1 & locally runnable gates; P2 OpenAQ & local docker CLI deferred) | **Status:** COMPLETE
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
@@ -15,7 +15,7 @@
 | Field | Value |
 |---|---|
 | Current phase | 7 (Complete) |
-| Last completed step | Phase 7 final audit complete (57/57 tests, 96.19% overall / 97%+ domain coverage, secret scan clean, 0.43 MB repo, moved spec/progress to `docs/`) |
+| Last completed step | Fixed defects 1-8 with regression tests (64/64 tests pass, 96.04% overall / 97.71% domain coverage, ruff & mypy clean, Delhi EN/HI verified at 320px & 200% zoom) |
 | In progress (exact file or function) | none |
 | **Next action (one concrete step)** | Hand off for human review of Hindi strings, assumptions, and live HF Space / LLM key setup |
 | Branch and last commit | main, Phase 7 final audit |
@@ -200,3 +200,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T07:24:00Z | Gemini 4 Hydrogen | Completed Phase 5 UI, self-hosted Atkinson fonts, i18n, Chromium CDP + 55/55 pytest checks | 84% | Phase 6: Docs, Dockerfile, complete CI, README |
 | 2026-11-29T07:28:00Z | Gemini 4 Hydrogen | Completed Phase 6 docs, Dockerfile, CI, README, pip-audit clean; 56/56 tests pass | 93% | Phase 7: Final audit, secret scan, move docs |
 | 2026-11-29T07:32:00Z | Gemini 4 Hydrogen | Completed Phase 7 audit, function-length refactors, secret scan, 57/57 tests (96.19% coverage), archived spec/progress to `docs/` | 98% | Human review of Hindi strings, assumptions, and Space secrets |
+| 2026-11-29T08:17:00Z | Gemini 4 Hydrogen | Fixed defects 1-8 with regression tests (64/64 tests, 96.04% overall / 97.71% domain coverage, Delhi EN/HI 320px/200% zoom verified) | 98% | Human review of Hindi strings, assumptions, and Space secrets |

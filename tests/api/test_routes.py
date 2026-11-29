@@ -211,3 +211,23 @@ def test_plan_works_with_configured_llm_provider_key() -> None:
         data = resp.json()
         assert data["narration_mode"] == "llm"
         assert str(data["aqi"]) in data["summary"]
+
+
+@respx.mock
+def test_headline_category_matches_displayed_aqi_when_pm10_drives_aqi() -> None:
+    payload = _mock_aq_payload(25.0)  # PM2.5 is Good
+    hourly = payload["hourly"]
+    assert isinstance(hourly, dict)
+    hourly["pm10"] = [380.0 for _ in range(48)]  # PM10 is Very Poor
+    respx.get("https://air-quality-api.open-meteo.com/v1/air-quality").mock(
+        return_value=httpx.Response(200, json=payload)
+    )
+    settings = Settings(app_env="test", llm_providers="none")
+    with TestClient(create_app(settings)) as test_client:
+        resp = test_client.post("/api/v1/plan", json={"lat": 28.65, "lon": 77.23, "lang": "en"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["dominant_pollutant"] == "pm10"
+    assert data["category"] == "very_poor"
+    assert "Very Poor" in data["headline"]
+    assert all(entry["category"] == "very_poor" for entry in data["hourly_ribbon"])

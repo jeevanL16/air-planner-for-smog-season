@@ -20,6 +20,7 @@ def test_healthz_returns_ok(client: TestClient) -> None:
 def test_settings_parses_provider_order_and_credentials() -> None:
     get_settings.cache_clear()
     settings = Settings(
+        _env_file=None,
         llm_providers="groq, gemini, none",
         groq_api_key="test-secret-do-not-log",
         groq_model="llama-test",

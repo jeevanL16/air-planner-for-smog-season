@@ -26,6 +26,7 @@ from saans.domain.impact import evaluate_impact
 from saans.domain.models import (
     AirQualityForecast,
     AqiCategory,
+    ForecastWindowsResult,
     HourlyPollutants,
     InterventionChange,
     Language,
@@ -64,8 +65,9 @@ def _to_action_out(
     lang: Language,
     title_override: str | None = None,
     body_override: str | None = None,
+    windows: ForecastWindowsResult | None = None,
 ) -> PlanActionOut:
-    tpl_title, tpl_body = render_action_template(item, lang)
+    tpl_title, tpl_body = render_action_template(item, lang, windows=windows)
     return PlanActionOut(
         id=item.id,
         category=item.category,
@@ -138,6 +140,7 @@ def _render_actions(
     actions: list[RankedIntervention],
     narration_actions: dict[str, tuple[str, str]],
     lang: Language,
+    windows: ForecastWindowsResult | None = None,
 ) -> list[PlanActionOut]:
     return [
         _to_action_out(
@@ -145,6 +148,7 @@ def _render_actions(
             lang,
             narration_actions[item.id][0] if item.id in narration_actions else None,
             narration_actions[item.id][1] if item.id in narration_actions else None,
+            windows=windows,
         )
         for item in actions
     ]
@@ -161,13 +165,18 @@ async def _build_plan_response(
         forecast.current_index if forecast.current_index is not None else len(forecast.hourly) - 1
     )
     aqi_result = compute_cpcb_aqi_for_hour(forecast.hourly, current_idx)
+    aqi_val = aqi_result.aqi if aqi_result else None
+    aqi_cat = aqi_result.category if aqi_result else None
+    current_hour = (
+        forecast.hourly[current_idx].timestamp.hour
+        if forecast.hourly and forecast.current_index is not None
+        else None
+    )
     today_hours = _extract_today_hours(forecast)
     pm25_series = [h.pm2_5 for h in today_hours]
 
-    windows = analyze_day_forecast(today_hours)
+    windows = analyze_day_forecast(today_hours, current_category=aqi_cat, current_hour=current_hour)
     baseline = compute_exposure(body.profile, pm25_series, catalog=assumptions)
-    aqi_val = aqi_result.aqi if aqi_result else None
-    aqi_cat = aqi_result.category if aqi_result else None
     bundle = select_recommendations(
         body.profile, aqi_cat or AqiCategory.MODERATE, pm25_series, windows=windows
     )
@@ -196,7 +205,7 @@ async def _build_plan_response(
             commute=windows.commute,
             worst=windows.worst,
         ),
-        actions=_render_actions(bundle.actions, narration.actions, body.lang),
+        actions=_render_actions(bundle.actions, narration.actions, body.lang, windows=windows),
         community=[_to_action_out(item, body.lang) for item in bundle.community],
         community_message=render_community_message(body.place_name, aqi_val, aqi_cat, body.lang),
         health_note=_to_action_out(bundle.health_note, body.lang) if bundle.health_note else None,
@@ -238,7 +247,12 @@ async def compute_whatif(request: Request, body: WhatIfRequest) -> WhatIfRespons
     changes = _resolve_changes(body.changes)
     forecast = await aq_source.get_forecast(body.lat, body.lon)
     today_hours = _extract_today_hours(forecast)
-    windows = analyze_day_forecast(today_hours)
+    current_hour = (
+        forecast.hourly[forecast.current_index].timestamp.hour
+        if forecast.hourly and forecast.current_index is not None
+        else None
+    )
+    windows = analyze_day_forecast(today_hours, current_hour=current_hour)
     pm25_series = [h.pm2_5 for h in today_hours]
     impact = evaluate_impact(body.profile, pm25_series, changes, windows=windows)
     return WhatIfResponse(impact=impact, stale=forecast.stale)

@@ -149,3 +149,18 @@ def compute_cpcb_aqi_for_hour(
         means[pollutant] = rolling_mean(series, spec.averaging_hours, target_index)
 
     return compute_cpcb_aqi_from_means(means, resolved)
+
+
+def compute_cpcb_aqi_for_instant(
+    entry: HourlyPollutants,
+    catalog: AqiBreakpointsCatalog | None = None,
+) -> AqiResult | None:
+    """Compute CPCB AQI for a single hour's pollutants using max of sub-indices."""
+    means: dict[str, float | None] = {}
+    for pollutant in _POLLUTANT_PRIORITY:
+        raw_value: float | None = getattr(entry, pollutant, None)
+        if pollutant == "co" and raw_value is not None and math.isfinite(raw_value):
+            means[pollutant] = co_ugm3_to_mgm3(raw_value)
+        else:
+            means[pollutant] = raw_value
+    return compute_cpcb_aqi_from_means(means, catalog)

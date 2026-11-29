@@ -7,10 +7,13 @@ from dataclasses import dataclass
 
 from saans.domain.models import (
     AqiCategory,
+    ConfidenceLevel,
+    ForecastWindowsResult,
     HeadlineSummary,
     ImpactResult,
     Language,
     RankedIntervention,
+    TimeWindow,
 )
 
 
@@ -36,21 +39,15 @@ _CATEGORY_LABELS: dict[AqiCategory, tuple[str, str]] = {
 _ACTION_TEMPLATES: dict[str, ActionTemplate] = {
     "close_windows_peak": ActionTemplate(
         title_en="Keep windows closed during peak smog hours",
-        body_en=(
-            "Shut outside windows except during today's cleanest afternoon window "
-            "to keep indoor soot lower."
-        ),
+        body_en=("Shut outside windows except during {best_window} to keep indoor soot lower."),
         title_hi="ज्यादा धुंध के समय खिड़कियाँ बंद रखें",
-        body_hi=("दोपहर के सबसे साफ समय को छोड़कर बाकी घंटों में खिड़कियाँ बंद रखने से घर की हवा बेहतर रहती है।"),
+        body_hi=("{best_window} को छोड़कर बाकी घंटों में खिड़कियाँ बंद रखने से घर की हवा बेहतर रहती है।"),
     ),
     "open_windows_best_window": ActionTemplate(
         title_en="Open windows only in the cleanest window",
-        body_en=(
-            "Cross-ventilate briefly during today's cleanest afternoon hours "
-            "to clear stuffy indoor air."
-        ),
+        body_en=("Cross-ventilate briefly during {best_window} to clear stuffy indoor air."),
         title_hi="सिर्फ सबसे साफ समय में ही खिड़कियाँ खोलें",
-        body_hi=("दोपहर के सबसे साफ घंटों में थोड़ी देर हवा आने-जाने दें ताकि घर की घुटन दूर हो सके।"),
+        body_hi=("{best_window} में थोड़ी देर हवा आने-जाने दें ताकि घर की घुटन दूर हो सके।"),
     ),
     "run_purifier_continuous": ActionTemplate(
         title_en="Run your purifier continuously in the main room",
@@ -88,8 +85,7 @@ _ACTION_TEMPLATES: dict[str, ActionTemplate] = {
     "wet_mop_dust": ActionTemplate(
         title_en="Wet-mop floors instead of dry sweeping",
         body_en=(
-            "A damp mop picks up settled smog dust without kicking "
-            "fine particles back into the room."
+            "A damp mop picks up settled dust without kicking fine particles back into the room."
         ),
         title_hi="सूखी झाड़ू की जगह गीला पोंछा लगाएँ",
         body_hi="गीले पोंछे से जमी हुई धूल साफ हो जाती है और हवा में दोबारा नहीं उड़ती।",
@@ -116,12 +112,9 @@ _ACTION_TEMPLATES: dict[str, ActionTemplate] = {
     ),
     "move_exercise_best_window": ActionTemplate(
         title_en="Move outdoor exercise to the cleanest window",
-        body_en=(
-            "Shift your walk or run out of morning smog into today's "
-            "lowest-pollution afternoon slot."
-        ),
+        body_en=("Plan your walk or run during {best_window}, today's lowest-pollution hours."),
         title_hi="बाहर की कसरत सबसे साफ समय में करें",
-        body_hi="सुबह की धुंध के बजाय दोपहर के सबसे कम प्रदूषण वाले घंटों में टहलें या दौड़ें।",
+        body_hi="आज के सबसे कम प्रदूषण वाले समय ({best_window}) में टहलें या दौड़ें।",
     ),
     "move_exercise_indoors": ActionTemplate(
         title_en="Shift vigorous exercise indoors today",
@@ -151,13 +144,12 @@ _ACTION_TEMPLATES: dict[str, ActionTemplate] = {
         body_hi=("छोटे बच्चों, बुज़ुर्गों और साँस की तकलीफ वालों के लिए गैर-ज़रूरी बाहर जाना सीमित रखें।"),
     ),
     "shift_errands_timing": ActionTemplate(
-        title_en="Schedule errands outside morning and night peaks",
+        title_en="Schedule errands during cleaner hours",
         body_en=(
-            "Batch market trips and pick-ups during midday when sunlight "
-            "helps disperse trapped surface smog."
+            "Batch market trips and pick-ups during {best_window} rather than {worst_window}."
         ),
-        title_hi="बाहर के काम सुबह और रात के पीक समय से हटाएँ",
-        body_hi="खरीदारी और अन्य काम दोपहर में निपटाएँ जब धुंध थोड़ा छँटती है।",
+        title_hi="बाहर के काम साफ हवा वाले समय में करें",
+        body_hi="खरीदारी और अन्य काम {worst_window} के बजाय {best_window} में निपटाएँ।",
     ),
     "swap_to_metro": ActionTemplate(
         title_en="Take the metro instead of driving or riding",
@@ -279,6 +271,10 @@ def format_headline(headline: HeadlineSummary, lang: Language) -> str:
     """Build deterministic headline sentence from forecast slots."""
     cat = headline.current_category or AqiCategory.MODERATE
     en_cat, hi_cat = _CATEGORY_LABELS[cat]
+    if cat in {AqiCategory.GOOD, AqiCategory.SATISFACTORY}:
+        if lang == Language.HI:
+            return f"आज हवा ठीक है ({hi_cat})।"
+        return f"Air is fine today ({en_cat})."
     until = headline.elevated_until_hour
     b_start = headline.best_start_hour
     b_end = headline.best_end_hour
@@ -311,6 +307,23 @@ def format_headline(headline: HeadlineSummary, lang: Language) -> str:
     return f"{first}{second}".strip()
 
 
+def _fmt_num(val: float, decimals: int = 0) -> str:
+    rounded = round(val, decimals)
+    if decimals == 0 or rounded == int(rounded):
+        return str(round(rounded))
+    return f"{rounded:.{decimals}f}".rstrip("0").rstrip(".")
+
+
+def _fmt_pct_phrase(pct: float, lang: Language) -> str:
+    if 45.0 <= pct <= 55.0:
+        return "लगभग आधा" if lang == Language.HI else "about half"
+    if 29.0 <= pct <= 37.0:
+        return "लगभग एक तिहाई" if lang == Language.HI else "about a third"
+    if 22.0 <= pct <= 28.0:
+        return "लगभग एक चौथाई" if lang == Language.HI else "about a quarter"
+    return f"{round(pct)}%"
+
+
 def format_impact_line(impact: ImpactResult | None, lang: Language) -> str:
     """Format calculated PM2.5, cigarette-equivalent, and CO2e impact statement."""
     if impact is None:
@@ -320,24 +333,30 @@ def format_impact_line(impact: ImpactResult | None, lang: Language) -> str:
             else "Helps cut indoor dust and neighbourhood smoke."
         )
     parts: list[str] = []
+    est_en = " (estimate)" if impact.confidence == ConfidenceLevel.LOW else ""
+    est_hi = " (अनुमान)" if impact.confidence == ConfidenceLevel.LOW else ""
     if impact.delta_ugm3 > 0:
+        delta_whole = _fmt_num(impact.delta_ugm3, 0)
+        pct_str = _fmt_pct_phrase(impact.delta_pct, lang)
+        cig_before = _fmt_num(impact.cigarette_equiv_before, 1)
+        cig_after = _fmt_num(impact.cigarette_equiv_after, 1)
         if lang == Language.HI:
             parts.append(
-                f"साँस की हवा में PM2.5 {impact.delta_ugm3} µg/m³ ({impact.delta_pct}%) कम करता है; "
-                f"लगभग {impact.cigarette_equiv_before} से घटकर "
-                f"{impact.cigarette_equiv_after} सिगरेट प्रतिदिन के बराबर।"
+                f"साँस की हवा में PM2.5 {delta_whole} µg/m³ ({pct_str}) कम करता है; "
+                f"लगभग {cig_before} से घटकर "
+                f"{cig_after} सिगरेट प्रतिदिन के बराबर{est_hi}।"
             )
         else:
             parts.append(
-                f"Lowers what you breathe by {impact.delta_ugm3} µg/m³ ({impact.delta_pct}%), "
-                f"roughly {impact.cigarette_equiv_before} to "
-                f"{impact.cigarette_equiv_after} cigarettes a day."
+                f"Lowers what you breathe by {delta_whole} µg/m³ ({pct_str}), "
+                f"roughly {cig_before} to {cig_after} cigarettes a day{est_en}."
             )
     if impact.co2e_kg_per_day_delta > 0:
+        co2_str = _fmt_num(impact.co2e_kg_per_day_delta, 1)
         if lang == Language.HI:
-            parts.append(f"रोज़ाना {impact.co2e_kg_per_day_delta} kg CO₂e बचत।")
+            parts.append(f"रोज़ाना {co2_str} kg CO₂e बचत।")
         else:
-            parts.append(f"Cuts {impact.co2e_kg_per_day_delta} kg CO₂e per day.")
+            parts.append(f"Cuts {co2_str} kg CO₂e per day.")
     if not parts:
         return (
             "आपकी मौजूदा दिनचर्या के अनुरूप सुरक्षात्मक कदम।"
@@ -363,25 +382,66 @@ def render_summary_template(
                 "follow the hourly cleaner windows and indoor steps below."
             )
         )
-    en_cat, hi_cat = _CATEGORY_LABELS[category]
-    if lang == Language.HI:
+    baseline_whole = _fmt_num(baseline_ugm3, 0)
+    if category in {AqiCategory.GOOD, AqiCategory.SATISFACTORY}:
+        if lang == Language.HI:
+            return (
+                f"आज हवा ठीक है। आपकी दिनचर्या से रोज़ाना साँस में करीब "
+                f"{baseline_whole} µg/m³ PM2.5 जा रहा है।"
+            )
         return (
-            f"अनुमानित भारतीय AQI {aqi} ({hi_cat}) है। आपकी दिनचर्या से रोज़ाना साँस में करीब "
-            f"{baseline_ugm3} µg/m³ PM2.5 जा रहा है।"
+            f"Air is fine today. Your current routine averages about "
+            f"{baseline_whole} µg/m³ PM2.5 breathed today."
         )
-    return (
-        f"Estimated Indian AQI is {aqi} ({en_cat}). Your current routine averages about "
-        f"{baseline_ugm3} µg/m³ PM2.5 breathed today."
+    if lang == Language.HI:
+        return f"आपकी दिनचर्या से रोज़ाना साँस में करीब {baseline_whole} µg/m³ PM2.5 जा रहा है।"
+    return f"Your current routine averages about {baseline_whole} µg/m³ PM2.5 breathed today."
+
+
+def _format_window_span(window: TimeWindow | None, lang: Language) -> str | None:
+    if window is None:
+        return None
+    start = format_hour_label(window.start_hour, lang)
+    end = format_hour_label(window.end_hour, lang)
+    return f"{start} से {end}" if lang == Language.HI else f"{start} to {end}"
+
+
+def _window_placeholders(
+    windows: ForecastWindowsResult | None,
+    lang: Language,
+) -> tuple[str, str]:
+    best_win = None
+    worst_win = None
+    if windows is not None:
+        best_win = (
+            windows.exercise[0]
+            if windows.exercise
+            else (windows.ventilate[0] if windows.ventilate else None)
+        )
+        worst_win = windows.worst
+    best_str = _format_window_span(best_win, lang) or (
+        "सबसे साफ घंटों" if lang == Language.HI else "the cleanest hours"
     )
+    worst_str = _format_window_span(worst_win, lang) or (
+        "सबसे प्रदूषित घंटों" if lang == Language.HI else "peak pollution hours"
+    )
+    return best_str, worst_str
 
 
-def render_action_template(item: RankedIntervention, lang: Language) -> tuple[str, str]:
+def render_action_template(
+    item: RankedIntervention,
+    lang: Language,
+    windows: ForecastWindowsResult | None = None,
+) -> tuple[str, str]:
     """Return (title, body) from deterministic bilingual templates for an intervention."""
     tpl = _ACTION_TEMPLATES[item.id]
+    best_str, worst_str = _window_placeholders(windows, lang)
     impact_line = format_impact_line(item.impact, lang)
     if lang == Language.HI:
-        return tpl.title_hi, f"{tpl.body_hi} {impact_line}".strip()
-    return tpl.title_en, f"{tpl.body_en} {impact_line}".strip()
+        body = tpl.body_hi.format(best_window=best_str, worst_window=worst_str)
+        return tpl.title_hi, f"{body} {impact_line}".strip()
+    body = tpl.body_en.format(best_window=best_str, worst_window=worst_str)
+    return tpl.title_en, f"{body} {impact_line}".strip()
 
 
 def render_community_message(
@@ -400,6 +460,13 @@ def render_community_message(
         )
     cat_label = _CATEGORY_LABELS[category][0] if category else "elevated"
     aqi_text = f" (estimated AQI {aqi}, {cat_label})" if aqi is not None else ""
+    if category in {AqiCategory.GOOD, AqiCategory.SATISFACTORY}:
+        return (
+            f"Hello neighbours, air quality in {place_label} "
+            f"is {cat_label.lower()} today{aqi_text}. "
+            "Let's keep it clean: avoid burning dry leaves or waste, "
+            "sprinkle water before sweeping driveways, and keep diesel gensets off."
+        )
     return (
         f"Hello neighbours, air quality in {place_label} is poor today{aqi_text}. "
         "Please help keep local air safer: avoid burning dry leaves or waste, "

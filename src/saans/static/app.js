@@ -304,14 +304,21 @@ function restoreLocalState() {
 }
 
 /** @param {number} hour @returns {string} */
+function formatHour12(hour) {
+  const mod = hour % 24;
+  const suffix = mod < 12 ? "am" : "pm";
+  const num = mod % 12 === 0 ? 12 : mod % 12;
+  return `${num} ${suffix}`;
+}
+
+/** @param {number} startHour @param {number} endHour @returns {string} */
+function formatHourRange12(startHour, endHour) {
+  return `${formatHour12(startHour)} to ${formatHour12(endHour)}`;
+}
+
+/** @param {number} hour @returns {string} */
 function formatHourRange(hour) {
-  const fmt = (h) => {
-    const mod = h % 24;
-    const suffix = mod < 12 ? "am" : "pm";
-    const num = mod % 12 === 0 ? 12 : mod % 12;
-    return `${num} ${suffix}`;
-  };
-  return `${fmt(hour)} to ${fmt(hour + 1)}`;
+  return formatHourRange12(hour, hour + 1);
 }
 
 function renderLoadingSkeleton() {
@@ -438,7 +445,7 @@ function renderRibbonAndTable(plan) {
     const catKey = item.category || "unknown";
     const catText = t(`cat_${catKey}`);
     const marker = CAT_MARKERS[catKey] || "-";
-    const pmText = item.pm2_5_ugm3 !== null ? `${item.pm2_5_ugm3}` : "-";
+    const pmText = item.pm2_5_ugm3 !== null ? String(Math.round(item.pm2_5_ugm3)) : "-";
     const rangeLabel = formatHourRange(item.hour_local);
     const fullAria = `${rangeLabel}, ${catText}, PM2.5 ${pmText}${
       item.is_best_window ? `, ${t("best_window_badge")}` : ""
@@ -453,7 +460,8 @@ function renderRibbonAndTable(plan) {
     btn.tabIndex = idx === 0 ? 0 : -1;
 
     const hrSpan = document.createElement("span");
-    hrSpan.textContent = String(item.hour_local).padStart(2, "0");
+    const isKeyTick = item.hour_local % 6 === 0;
+    hrSpan.textContent = isKeyTick ? formatHour12(item.hour_local).replace(" ", "") : "\u00A0";
     const mkSpan = document.createElement("span");
     mkSpan.textContent = marker;
     btn.append(hrSpan, mkSpan);
@@ -484,9 +492,9 @@ function renderRibbonAndTable(plan) {
     tbody.appendChild(tr);
   });
 
-  if (plan.windows?.worst) {
+  if (plan.windows?.worst && !["good", "satisfactory"].includes(plan.windows.worst.category)) {
     const w = plan.windows.worst;
-    el("worst-window-line").textContent = `${t("worst_window_prefix")} ${w.start_hour}:00–${w.end_hour}:00 (${t(`cat_${w.category}`)})`;
+    el("worst-window-line").textContent = `${t("worst_window_prefix")} ${formatHourRange12(w.start_hour, w.end_hour)} (${t(`cat_${w.category}`)})`;
   } else {
     el("worst-window-line").textContent = "";
   }
@@ -531,6 +539,12 @@ function renderActions(plan) {
     const title = document.createElement("div");
     title.className = "action-title";
     title.textContent = act.title;
+    if (act.confidence === "low" && act.impact) {
+      const est = document.createElement("span");
+      est.className = "muted";
+      est.textContent = ` (${t("estimate_label")})`;
+      title.appendChild(est);
+    }
     const body = document.createElement("p");
     body.textContent = act.body;
     li.append(title, body);
@@ -561,6 +575,12 @@ function renderGrapAndCommunity(plan) {
   }
 }
 
+/** @param {number} val @returns {string} */
+function formatOneDecimalOrWhole(val) {
+  const r = Math.round(val * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
 /** @param {any} plan */
 function renderWhatIfPanel(plan) {
   const box = el("whatif-options");
@@ -578,10 +598,7 @@ function renderWhatIfPanel(plan) {
     box.appendChild(label);
   }
   el("whatif-breathe-text").textContent = t("whatif_none_selected");
-  el("whatif-cig-text").textContent = t("whatif_cig_line", {
-    before: plan.cigarette_equiv_before,
-    after: plan.cigarette_equiv_before,
-  });
+  el("whatif-cig-text").textContent = "";
   el("whatif-co2-text").textContent = "";
 }
 
@@ -594,10 +611,7 @@ async function runWhatIf() {
   );
   if (checked.length === 0) {
     el("whatif-breathe-text").textContent = t("whatif_none_selected");
-    el("whatif-cig-text").textContent = t("whatif_cig_line", {
-      before: state.lastPlan.cigarette_equiv_before,
-      after: state.lastPlan.cigarette_equiv_before,
-    });
+    el("whatif-cig-text").textContent = "";
     el("whatif-co2-text").textContent = "";
     return;
   }
@@ -619,17 +633,19 @@ async function runWhatIf() {
       return;
     }
     const { impact } = await res.json();
-    el("whatif-breathe-text").textContent = t("whatif_breathe_line", {
-      before: impact.baseline_ugm3,
-      after: impact.after_ugm3,
-    });
+    const estSuffix = impact.confidence === "low" ? ` (${t("estimate_label")})` : "";
+    el("whatif-breathe-text").textContent =
+      t("whatif_breathe_line", {
+        before: Math.round(impact.baseline_ugm3),
+        after: Math.round(impact.after_ugm3),
+      }) + estSuffix;
     el("whatif-cig-text").textContent = t("whatif_cig_line", {
-      before: impact.cigarette_equiv_before,
-      after: impact.cigarette_equiv_after,
+      before: formatOneDecimalOrWhole(impact.cigarette_equiv_before),
+      after: formatOneDecimalOrWhole(impact.cigarette_equiv_after),
     });
     el("whatif-co2-text").textContent =
       impact.co2e_kg_per_day_delta > 0
-        ? t("whatif_co2_line", { co2: impact.co2e_kg_per_day_delta })
+        ? t("whatif_co2_line", { co2: formatOneDecimalOrWhole(impact.co2e_kg_per_day_delta) })
         : "";
   } catch {
     el("whatif-breathe-text").textContent = t("error_retry");

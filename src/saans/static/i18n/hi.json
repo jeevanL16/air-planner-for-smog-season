@@ -118,5 +118,6 @@
   "whatif_opt_build_diy_filter_box": "बॉक्स-फैन फ़िल्टर लगाएँ",
   "whatif_opt_move_exercise_best_window": "कसरत सबसे साफ समय में करें",
   "whatif_opt_move_exercise_indoors": "कसरत घर के अंदर करें",
-  "whatif_opt_swap_to_metro": "मेट्रो से सफ़र करें"
+  "whatif_opt_swap_to_metro": "मेट्रो से सफ़र करें",
+  "estimate_label": "अनुमान"
 }
