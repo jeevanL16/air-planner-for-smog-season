@@ -171,3 +171,43 @@ def test_plan_handles_missing_pm_data_gracefully() -> None:
     assert response.status_code == 200
     assert response.json()["aqi"] is None
     assert "incomplete" in response.json()["summary"]
+
+
+@respx.mock
+def test_plan_works_with_configured_llm_provider_key() -> None:
+    respx.get("https://air-quality-api.open-meteo.com/v1/air-quality").mock(
+        return_value=httpx.Response(200, json=_mock_aq_payload(135.0))
+    )
+
+    def _llm_reply(request: httpx.Request) -> httpx.Response:
+        import json
+
+        payload = json.loads(json.loads(request.content.decode("utf-8"))["messages"][1]["content"])
+        aqi = payload["aqi"]
+        actions = [
+            {
+                "id": act["id"],
+                "title": f"Step {act['id']}",
+                "body": "Follow this step to cut smoke exposure today.",
+            }
+            for act in payload["actions"]
+        ]
+        reply = json.dumps({"summary": f"Estimated AQI is {aqi} today.", "actions": actions})
+        return httpx.Response(200, json={"choices": [{"message": {"content": reply}}]})
+
+    respx.post("https://api.groq.com/openai/v1/chat/completions").mock(side_effect=_llm_reply)
+
+    settings = Settings(
+        app_env="test",
+        llm_providers="groq,none",
+        groq_api_key="gsk-test-fixture-value",
+        groq_model="llama-test",
+    )
+    with TestClient(create_app(settings)) as test_client:
+        meta = test_client.get("/api/v1/meta")
+        assert meta.status_code == 200 and meta.json()["llm_mode"] == "llm"
+        resp = test_client.post("/api/v1/plan", json={"lat": 28.65, "lon": 77.23, "lang": "en"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["narration_mode"] == "llm"
+        assert str(data["aqi"]) in data["summary"]

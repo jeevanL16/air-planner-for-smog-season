@@ -1,8 +1,8 @@
 """FastAPI application factory for Saans."""
 
 import logging
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from pathlib import Path
 
 import httpx
@@ -39,15 +39,12 @@ def _warn_unconfigured_providers(settings: Settings) -> None:
             )
 
 
-def create_app(
-    settings: Settings | None = None,
-    air_quality_source: AirQualitySource | None = None,
-    geocoder: Geocoder | None = None,
-    narrator: PlanNarrator | None = None,
-) -> FastAPI:
-    """Create and configure the FastAPI application instance."""
-    resolved_settings = settings or get_settings()
-
+def _make_lifespan(
+    resolved_settings: Settings,
+    air_quality_source: AirQualitySource | None,
+    geocoder: Geocoder | None,
+    narrator: PlanNarrator | None,
+) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         configure_logging(resolved_settings.log_level)
@@ -65,23 +62,10 @@ def create_app(
             )
             yield
 
-    application = FastAPI(
-        title="Saans",
-        version=resolved_settings.app_version,
-        docs_url=None if resolved_settings.app_env == "prod" else "/docs",
-        redoc_url=None,
-        lifespan=lifespan,
-    )
-    application.state.settings = resolved_settings
-    application.add_middleware(GZipMiddleware, minimum_size=500)
-    application.add_middleware(
-        SecurityMiddleware,
-        settings=resolved_settings,
-        limiter=TokenBucketRateLimiter(),
-    )
-    register_exception_handlers(application)
-    application.include_router(v1_router)
+    return lifespan
 
+
+def _register_static_routes(application: FastAPI) -> None:
     @application.get("/healthz", tags=["system"])
     def healthz() -> dict[str, str]:
         """Return liveness status with no external dependencies."""
@@ -102,6 +86,32 @@ def create_app(
     if _STATIC_DIR.is_dir():
         application.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
+
+def create_app(
+    settings: Settings | None = None,
+    air_quality_source: AirQualitySource | None = None,
+    geocoder: Geocoder | None = None,
+    narrator: PlanNarrator | None = None,
+) -> FastAPI:
+    """Create and configure the FastAPI application instance."""
+    resolved_settings = settings or get_settings()
+    application = FastAPI(
+        title="Saans",
+        version=resolved_settings.app_version,
+        docs_url=None if resolved_settings.app_env == "prod" else "/docs",
+        redoc_url=None,
+        lifespan=_make_lifespan(resolved_settings, air_quality_source, geocoder, narrator),
+    )
+    application.state.settings = resolved_settings
+    application.add_middleware(GZipMiddleware, minimum_size=500)
+    application.add_middleware(
+        SecurityMiddleware,
+        settings=resolved_settings,
+        limiter=TokenBucketRateLimiter(),
+    )
+    register_exception_handlers(application)
+    application.include_router(v1_router)
+    _register_static_routes(application)
     return application
 
 

@@ -134,6 +134,22 @@ async def search_geocode(
     return GeocodeResponse(candidates=candidates[:8])
 
 
+def _render_actions(
+    actions: list[RankedIntervention],
+    narration_actions: dict[str, tuple[str, str]],
+    lang: Language,
+) -> list[PlanActionOut]:
+    return [
+        _to_action_out(
+            item,
+            lang,
+            narration_actions[item.id][0] if item.id in narration_actions else None,
+            narration_actions[item.id][1] if item.id in narration_actions else None,
+        )
+        for item in actions
+    ]
+
+
 async def _build_plan_response(
     body: PlanRequest,
     forecast: AirQualityForecast,
@@ -151,29 +167,22 @@ async def _build_plan_response(
     windows = analyze_day_forecast(today_hours)
     baseline = compute_exposure(body.profile, pm25_series, catalog=assumptions)
     aqi_val = aqi_result.aqi if aqi_result else None
-    category = aqi_result.category if aqi_result else AqiCategory.MODERATE
-    bundle = select_recommendations(body.profile, category, pm25_series, windows=windows)
+    aqi_cat = aqi_result.category if aqi_result else None
+    bundle = select_recommendations(
+        body.profile, aqi_cat or AqiCategory.MODERATE, pm25_series, windows=windows
+    )
     narration = await narrator.narrate(
         body.profile,
         aqi_val,
-        aqi_result.category if aqi_result else None,
+        aqi_cat,
         baseline.average_breathed_ugm3,
         windows,
         bundle.actions,
         body.lang,
     )
-    actions_out = [
-        _to_action_out(
-            item,
-            body.lang,
-            narration.actions[item.id][0] if item.id in narration.actions else None,
-            narration.actions[item.id][1] if item.id in narration.actions else None,
-        )
-        for item in bundle.actions
-    ]
     return PlanResponse(
         aqi=aqi_val,
-        category=aqi_result.category if aqi_result else None,
+        category=aqi_cat,
         dominant_pollutant=aqi_result.dominant_pollutant if aqi_result else None,
         headline=format_headline(windows.headline, body.lang),
         summary=narration.summary,
@@ -187,14 +196,9 @@ async def _build_plan_response(
             commute=windows.commute,
             worst=windows.worst,
         ),
-        actions=actions_out,
+        actions=_render_actions(bundle.actions, narration.actions, body.lang),
         community=[_to_action_out(item, body.lang) for item in bundle.community],
-        community_message=render_community_message(
-            body.place_name,
-            aqi_val,
-            aqi_result.category if aqi_result else None,
-            body.lang,
-        ),
+        community_message=render_community_message(body.place_name, aqi_val, aqi_cat, body.lang),
         health_note=_to_action_out(bundle.health_note, body.lang) if bundle.health_note else None,
         grap=evaluate_grap_advisory(body.lat, body.lon, aqi_val),
         stale=forecast.stale,

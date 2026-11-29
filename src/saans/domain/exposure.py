@@ -187,6 +187,30 @@ def _hour_breathed(
     return num, den
 
 
+def _load_profile_coeffs(
+    profile: UserProfile,
+    catalog: AssumptionsCatalog,
+) -> tuple[float, float, float, float, float, tuple[float, float, float], list[ConfidenceLevel]]:
+    """Extract purifier, mask, commute, indoor increment, and inhalation coefficients."""
+    pur_eff, pur_conf = _get_val(catalog, f"purifier_efficiency_{profile.home.purifier.value}")
+    pur_frac = min(1.0, max(0.0, profile.home.purifier_hours / 24.0))
+    mask_eff, mask_conf = _get_val(catalog, f"mask_efficiency_{profile.mask.value}")
+    comm_factor, comm_conf = _get_val(
+        catalog, f"commute_factor_{profile.mobility.commute_mode.value}"
+    )
+    inc_val, inc_confs = _indoor_increment(profile, catalog)
+    rest_inh, _ = _get_val(catalog, "inhalation_rest")
+    ex_inh, _ = _get_val(catalog, _exercise_inhalation_key(profile.mobility.exercise))
+    comm_inh_key = (
+        "inhalation_commute_active"
+        if profile.mobility.commute_mode == CommuteMode.WALK_CYCLE
+        else "inhalation_rest"
+    )
+    comm_inh, _ = _get_val(catalog, comm_inh_key)
+    confs = [pur_conf, mask_conf, comm_conf, *inc_confs]
+    return pur_eff, pur_frac, mask_eff, comm_factor, inc_val, (rest_inh, comm_inh, ex_inh), confs
+
+
 def compute_exposure(
     profile: UserProfile,
     hourly_pm25: Sequence[float | None],
@@ -197,28 +221,13 @@ def compute_exposure(
     resolved = catalog or load_assumptions()
     sched = overrides or ScheduleOverrides()
     outdoor = _sanitize_hourly_pm25(hourly_pm25)
-
-    pur_eff, pur_conf = _get_val(resolved, f"purifier_efficiency_{profile.home.purifier.value}")
-    pur_frac = min(1.0, max(0.0, profile.home.purifier_hours / 24.0))
-    mask_eff, mask_conf = _get_val(resolved, f"mask_efficiency_{profile.mask.value}")
-    comm_factor, comm_conf = _get_val(
-        resolved, f"commute_factor_{profile.mobility.commute_mode.value}"
+    pur_eff, pur_frac, mask_eff, comm_factor, inc_val, inhalations, used_confs = (
+        _load_profile_coeffs(profile, resolved)
     )
-    inc_val, inc_confs = _indoor_increment(profile, resolved)
-    rest_inh, _ = _get_val(resolved, "inhalation_rest")
-    ex_inh, _ = _get_val(resolved, _exercise_inhalation_key(profile.mobility.exercise))
-    comm_inh_key = (
-        "inhalation_commute_active"
-        if profile.mobility.commute_mode == CommuteMode.WALK_CYCLE
-        else "inhalation_rest"
-    )
-    comm_inh, _ = _get_val(resolved, comm_inh_key)
-
     comm_h, ex_h, other_h, ind_h = _build_time_budget(profile, sched, resolved)
     hourly_breathed: list[float] = []
     weighted_sum = 0.0
     weight_total = 0.0
-    used_confs: list[ConfidenceLevel] = [pur_conf, mask_conf, comm_conf, *inc_confs]
 
     for h in range(24):
         infilt, inf_conf = _infiltration_factor(profile, h, sched, resolved)
@@ -233,7 +242,7 @@ def compute_exposure(
             inc_val,
             sched.exercise_indoors,
             (ind_h[h], comm_h[h], ex_h[h], other_h[h]),
-            (rest_inh, comm_inh, ex_inh),
+            inhalations,
         )
         hourly_breathed.append(round(h_num / h_den, 2) if h_den > 0 else 0.0)
         weighted_sum += h_num

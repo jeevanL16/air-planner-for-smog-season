@@ -30,3 +30,8 @@ This log captures choices made when implementing the specification in `build.md`
 - **Mobile 44×44 px touch ribbon**: Below `36rem`, the 24-hour day ribbon switches to a 6-column × 4-row grid so every interactive hour cell remains >= 44 px wide/tall at `320px` viewport width without horizontal overflow.
 - **Category non-colour encoding & WCAG contrast**: Every category pairs distinct border styles and text markers (`G`, `S`, `M`, `P`, `VP`, `SV`) with full localized text and chooses `#FFFFFF` vs `#14232C` ink per category background to achieve >= 5.0:1 contrast (exceeding the 4.5:1 WCAG AA requirement).
 - **Empty favicon**: `<link rel="icon" href="data:," />` and `/favicon.ico` `204` prevent spurious browser console 404 errors under strict CSP (`img-src 'self' data:`).
+
+## 2026-11-29 — Phase 7: Final audit & cleanup
+
+- **Spec & ledger archival**: Removed duplicate `build (1).md` (verified byte-identical to `build.md`), moved `build.md` to `docs/BUILD_SPEC.md`, and moved `PROGRESS.md` to `docs/PROGRESS.md`. `MASTER_PROMPT.md` was provided inline in the prompt rather than as a repository file.
+- **Deferred items**: Optional P2 `adapters/openaq.py` remains deferred per `build.md` §4.2. Local `docker build` / `docker run` was not executed locally because `docker` is absent in this Windows environment; `.github/workflows/ci.yml` executes `docker build` on CI. Live Groq/Gemini key verification was tested with `respx` HTTP mocks because no external provider keys exist in local `.env`.
