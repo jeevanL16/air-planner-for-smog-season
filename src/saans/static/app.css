@@ -112,9 +112,9 @@ body {
 
 .page-shell {
   width: 100%;
-  max-width: min(94vw, 96rem);
+  max-width: min(96vw, 120rem);
   margin-inline: auto;
-  padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+  padding: 1rem clamp(1rem, 2.5vw, 2rem) 2.5rem;
 }
 
 .site-header {
