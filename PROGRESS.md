@@ -16,7 +16,7 @@
 |---|---|
 | Current phase | 3 |
 | Last completed step | Phase 2 core complete (Open-Meteo AQ + geocoder, StaleTTLCache, 33/33 tests pass at 96.77% coverage) |
-| In progress (exact file or function) | Phase 3: `llm/providers.py`, `llm/chain.py`, `prompts/narrator.md` |
+| In progress (exact file or function) | Phase 3: `prompts/narrator.md`, `llm/number_guard.py`, `llm/providers.py`, `llm/chain.py`, `llm/templates.py`, `llm/narrator.py` |
 | **Next action (one concrete step)** | Phase 3: implement OpenAI-compatible HTTP client (`llm/providers.py`) and failover chain (`llm/chain.py`) |
 | Branch and last commit | main, Phase 2 adapters |
 | Uncommitted work | none |
@@ -86,16 +86,16 @@ Tick an item only when it is committed and verified. If an item is half done, le
 - [ ] (Stretch, P2) `adapters/openaq.py` behind `OPENAQ_API_KEY`
 
 ### Phase 3: LLM chain, number guard, templates
-- [ ] `llm/providers.py` (OpenAI-compatible client over httpx, env-driven)
-- [ ] `llm/chain.py` (ordered failover, per-provider circuit breaker)
-- [ ] `prompts/narrator.md` (schema, rules, reading level)
-- [ ] `llm/narrator.py` (prompt build, JSON schema validation)
-- [ ] `llm/number_guard.py` (including Devanagari digits)
-- [ ] `llm/templates.py` English for every intervention and the day summary
-- [ ] `llm/templates.py` Hindi for every intervention and the day summary (flag for human review)
-- [ ] Narration cache keyed by profile hash, AQI bucket, window signature, language
-- [ ] LLM chain tests (success, 429, timeout, malformed JSON, guard rejection, all fail, breaker)
-- [ ] A full plan is produced with `LLM_PROVIDERS=none`
+- [x] `llm/providers.py` (OpenAI-compatible client over httpx, env-driven)
+- [x] `llm/chain.py` (ordered failover, per-provider circuit breaker)
+- [x] `prompts/narrator.md` (schema, rules, reading level)
+- [x] `llm/narrator.py` (prompt build, JSON schema validation)
+- [x] `llm/number_guard.py` (including Devanagari digits)
+- [x] `llm/templates.py` English for every intervention and the day summary
+- [x] `llm/templates.py` Hindi for every intervention and the day summary (flag for human review)
+- [x] Narration cache keyed by profile hash, AQI bucket, window signature, language
+- [x] LLM chain tests (success, 429, timeout, malformed JSON, guard rejection, all fail, breaker)
+- [x] A full plan is produced with `LLM_PROVIDERS=none`
 
 ### Phase 4: API and security
 - [ ] `api/schemas.py` (extra="forbid", bounded types)
@@ -156,10 +156,10 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 33 / 33 | 2026-11-29 |
-| Coverage overall / domain | 96.77% / 97.48% | 2026-11-29 |
-| ruff check and format | passed (27 files) | 2026-11-29 |
-| mypy --strict | passed (19 source files) | 2026-11-29 |
+| Tests passed / total | 41 / 41 | 2026-11-29 |
+| Coverage overall / domain | 95.30% / 97.48% | 2026-11-29 |
+| ruff check and format | passed (34 files) | 2026-11-29 |
+| mypy --strict | passed (24 source files) | 2026-11-29 |
 | pip-audit | not run yet | - |
 | docker build and run | not run yet (docker CLI absent locally) | - |
 | Repo size (MB) | < 0.1 MB | 2026-11-29 |
@@ -171,6 +171,7 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 - Renamed `build (1).md` to `build.md`; `MASTER_PROMPT.md` was supplied inline in prompt.
 - Used `uv venv --python 3.12 .venv` on Windows; `Settings.llm_providers` defaults to `"none"`, `.env.example` documents `"groq,gemini,none"`.
+- Hindi strings in `llm/templates.py` and `static/i18n/hi.json` are natural-register drafts and flagged for human review.
 
 ## Known issues and deferred work
 
@@ -194,3 +195,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T06:57:00Z | Gemini 4 Hydrogen | Completed Phase 0 scaffold, pinned deps, verified ruff/mypy/pytest (100% coverage) | 5% | Phase 1: domain models and data YAML |
 | 2026-11-29T07:04:00Z | Gemini 4 Hydrogen | Completed Phase 1 domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage | 25% | Phase 2: Open-Meteo adapters and TTL cache |
 | 2026-11-29T07:06:30Z | Gemini 4 Hydrogen | Completed Phase 2 Open-Meteo adapters & stale TTL cache; 33/33 tests pass | 34% | Phase 3: LLM chain, number guard, templates |
+| 2026-11-29T07:12:00Z | Gemini 4 Hydrogen | Completed Phase 3 LLM chain, number guard, bilingual templates; 41/41 tests pass | 49% | Phase 4: API routes and security middleware |

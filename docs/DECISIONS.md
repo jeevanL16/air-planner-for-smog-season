@@ -16,3 +16,9 @@ This log captures choices made when implementing the specification in `build.md`
 - **Transport emission factors**: `car` (`0.17`), `two_wheeler` (`0.04`), and `bus` (`0.015` per passenger-km) use the India GHG Program / WRI India road transport factor report (`confidence: medium`); `metro` (`0.03`) remains `confidence: low` (`source_url: null`) as an operational grid-weighted estimate.
 - **Delhi-NCR GRAP bounding box**: `27.9°–29.45°N, 76.5°–77.9°E` covers Delhi and core NCR cities (Gurugram, Faridabad, Noida, Ghaziabad, Sonipat, Meerut, Panipat, Bhiwadi) while excluding outside cities such as Jaipur, Agra, Mathura, Chandigarh, and Lucknow.
 - **Minimum pollutant requirement**: Per `build.md` §3.1, AQI computation requires at least valid `pm2_5` or `pm10` (rather than CPCB's 3-pollutant station rule) because modelled hourly series may omit secondary pollutants.
+
+## 2026-11-29 — Phase 3: LLM narration, number guard, and templates
+
+- **Hindi strings need human review**: All Hindi UI copy, day summaries, headlines, community messages, and 25 intervention templates in `src/saans/llm/templates.py` (and `static/i18n/hi.json`) are natural-register drafts written by an AI assistant and require native-speaker review before public launch.
+- **Number guard technical tokens**: `llm/number_guard.py` normalizes Devanagari digits (`०–९`) and strips fixed product/chemical tokens (`N95`, `KN95`, `PM2.5`, `PM10`, `CO2e`, `CO2`, `NO2`, `SO2`, `O3`, `NH3`, and Hindi equivalents) before validating that every numeric quantity in LLM output matches the deterministic engine's numbers.
+- **Per-provider circuit breaker**: `llm/chain.py` skips any provider for 60 seconds after 2 consecutive failures (`429`, `5xx`, timeout, or invalid schema) without retrying the same provider in a request.
