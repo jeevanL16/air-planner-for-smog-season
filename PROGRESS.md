@@ -4,8 +4,8 @@
 > Update it after every task and commit it with every commit.
 > If this file and the code disagree, **the code and tests win**. Fix this file.
 
-**Last updated:** 2026-11-29T07:06:30Z by Gemini 4 Hydrogen
-**Overall:** 34% complete | **Status:** IN_PROGRESS
+**Last updated:** 2026-11-29T07:17:00Z by Gemini 4 Hydrogen
+**Overall:** 64% complete | **Status:** IN_PROGRESS
 (Status values: NOT_STARTED, IN_PROGRESS, BLOCKED, COMPLETE)
 
 ---
@@ -14,11 +14,11 @@
 
 | Field | Value |
 |---|---|
-| Current phase | 3 |
-| Last completed step | Phase 2 core complete (Open-Meteo AQ + geocoder, StaleTTLCache, 33/33 tests pass at 96.77% coverage) |
-| In progress (exact file or function) | Phase 3: `prompts/narrator.md`, `llm/number_guard.py`, `llm/providers.py`, `llm/chain.py`, `llm/templates.py`, `llm/narrator.py` |
-| **Next action (one concrete step)** | Phase 3: implement OpenAI-compatible HTTP client (`llm/providers.py`) and failover chain (`llm/chain.py`) |
-| Branch and last commit | main, Phase 2 adapters |
+| Current phase | 5 |
+| Last completed step | Phase 4 complete (API routes, schemas, security middleware; 51/51 tests pass at 95.86% coverage) |
+| In progress (exact file or function) | Phase 5: `static/app.css`, `static/index.html`, `static/app.js`, `static/i18n/{en,hi}.json` |
+| **Next action (one concrete step)** | Phase 5: design CSS tokens, self-hosted or system font setup, and accessible HTML/CSS/JS frontend |
+| Branch and last commit | main, Phase 4 API & security |
 | Uncommitted work | none |
 | Remote `origin` configured and pushed | yes (`https://github.com/jeevanL16/air-planner-for-smog-season.git`) |
 | Blockers | none |
@@ -33,10 +33,10 @@
 |---|---|---|---|---|---|---|---|
 | 0 | Scaffold | 5 | 11 / 11 | done | `make check` (ruff, mypy, pytest) | passed | 85c9221 |
 | 1 | Domain engine and data | 20 | 14 / 14 | done | `make check`, domain coverage >= 95% | passed (97.48%) | a089ec7 |
-| 2 | Adapters and cache | 10 | 7 / 8 | done (P2 stretch deferred) | `make check` | passed (33/33) | Phase 2 adapters |
-| 3 | LLM chain, guard, templates | 15 | 0 / 10 | in progress | `make check`, plan works with `LLM_PROVIDERS=none` | not run | - |
-| 4 | API and security | 15 | 0 / 9 | not started | `make check`, security tests pass | not run | - |
-| 5 | Frontend, UX, accessibility | 20 | 0 / 17 | not started | manual checks below, contrast test | not run | - |
+| 2 | Adapters and cache | 10 | 7 / 8 | done (P2 stretch deferred) | `make check` | passed (33/33) | 0759530 |
+| 3 | LLM chain, guard, templates | 15 | 10 / 10 | done | `make check`, plan works with `LLM_PROVIDERS=none` | passed (41/41) | 2d0f0a2 |
+| 4 | API and security | 15 | 9 / 9 | done | `make check`, security tests pass | passed (51/51) | Phase 4 API & security |
+| 5 | Frontend, UX, accessibility | 20 | 0 / 17 | in progress | manual checks below, contrast test | not run | - |
 | 6 | Docs, Docker, CI, deploy | 10 | 0 / 11 | not started | `docker build`, `docker run`, CI green | not run | - |
 | 7 | Final audit and cleanup | 5 | 0 / 8 | not started | audit checklist | not run | - |
 
@@ -98,15 +98,15 @@ Tick an item only when it is committed and verified. If an item is half done, le
 - [x] A full plan is produced with `LLM_PROVIDERS=none`
 
 ### Phase 4: API and security
-- [ ] `api/schemas.py` (extra="forbid", bounded types)
-- [ ] Routes: `/healthz`, `/api/v1/meta`, `/api/v1/geocode`, `/api/v1/plan`, `/api/v1/whatif`
-- [ ] `api/security.py` headers and CSP (FRAME_ANCESTORS from env)
-- [ ] Rate limiting (token bucket, `Retry-After`, TRUST_PROXY option)
-- [ ] Body size limit (10 KB)
-- [ ] `api/errors.py` (problem-JSON, no stack traces, request id)
-- [ ] GZip middleware; static files mounted; cache headers
-- [ ] API tests (happy paths, stale, upstream down, no-LLM mode)
-- [ ] Security tests (unknown fields, bad lat/lon, oversize, bad lang, 429, headers, no secrets in logs)
+- [x] `api/schemas.py` (extra="forbid", bounded types)
+- [x] Routes: `/healthz`, `/api/v1/meta`, `/api/v1/geocode`, `/api/v1/plan`, `/api/v1/whatif`
+- [x] `api/security.py` headers and CSP (FRAME_ANCESTORS from env)
+- [x] Rate limiting (token bucket, `Retry-After`, TRUST_PROXY option)
+- [x] Body size limit (10 KB)
+- [x] `api/errors.py` (problem-JSON, no stack traces, request id)
+- [x] GZip middleware; static files mounted; cache headers
+- [x] API tests (happy paths, stale, upstream down, no-LLM mode)
+- [x] Security tests (unknown fields, bad lat/lon, oversize, bad lang, 429, headers, no secrets in logs)
 
 ### Phase 5: Frontend, UX, accessibility
 - [ ] CSS tokens (colours, type scale, two radii) in `app.css`
@@ -156,10 +156,10 @@ Tick an item only when it is committed and verified. If an item is half done, le
 
 | Check | Result | Date |
 |---|---|---|
-| Tests passed / total | 41 / 41 | 2026-11-29 |
-| Coverage overall / domain | 95.30% / 97.48% | 2026-11-29 |
-| ruff check and format | passed (34 files) | 2026-11-29 |
-| mypy --strict | passed (24 source files) | 2026-11-29 |
+| Tests passed / total | 51 / 51 | 2026-11-29 |
+| Coverage overall / domain | 95.86% / 97.48% | 2026-11-29 |
+| ruff check and format | passed (40 files) | 2026-11-29 |
+| mypy --strict | passed (28 source files) | 2026-11-29 |
 | pip-audit | not run yet | - |
 | docker build and run | not run yet (docker CLI absent locally) | - |
 | Repo size (MB) | < 0.1 MB | 2026-11-29 |
@@ -196,3 +196,4 @@ Tick an item only when it is committed and verified. If an item is half done, le
 | 2026-11-29T07:04:00Z | Gemini 4 Hydrogen | Completed Phase 1 domain engine & YAML catalogs; 27/27 tests pass; 97.48% domain coverage | 25% | Phase 2: Open-Meteo adapters and TTL cache |
 | 2026-11-29T07:06:30Z | Gemini 4 Hydrogen | Completed Phase 2 Open-Meteo adapters & stale TTL cache; 33/33 tests pass | 34% | Phase 3: LLM chain, number guard, templates |
 | 2026-11-29T07:12:00Z | Gemini 4 Hydrogen | Completed Phase 3 LLM chain, number guard, bilingual templates; 41/41 tests pass | 49% | Phase 4: API routes and security middleware |
+| 2026-11-29T07:17:00Z | Gemini 4 Hydrogen | Completed Phase 4 FastAPI routes, schemas, security middleware; 51/51 tests pass | 64% | Phase 5: Frontend UI, tokens, i18n, accessibility |
