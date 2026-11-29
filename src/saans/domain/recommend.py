@@ -170,9 +170,7 @@ def select_recommendations(
 
     action_items.sort(key=_score_item)
     max_actions = 3 if aqi_category in {AqiCategory.GOOD, AqiCategory.SATISFACTORY} else 6
-    max_actions = (
-        3 if aqi_category in {AqiCategory.GOOD, AqiCategory.SATISFACTORY} else 6
-    )
+    max_actions = 3 if aqi_category in {AqiCategory.GOOD, AqiCategory.SATISFACTORY} else 6
     return RecommendationBundle(
         actions=action_items[:max_actions],
         community=community_items[:2],
