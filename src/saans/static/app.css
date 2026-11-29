@@ -107,9 +107,10 @@ body {
 }
 
 .page-shell {
+  width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-  padding: 1rem 1.25rem 2.5rem;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 2.5rem;
 }
 
 .site-header {
@@ -505,13 +506,29 @@ legend {
 .plan-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem 2.25rem;
+  gap: 1.5rem 2.5rem;
   align-items: start;
+}
+
+.plan-main-col {
+  max-width: 40rem;
 }
 
 @media (min-width: 64rem) {
   .plan-columns {
-    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+    grid-template-columns: minmax(0, 40rem) minmax(18rem, 22rem);
+    justify-content: space-between;
+  }
+
+  .plan-main-col {
+    grid-column: 1;
+  }
+
+  .whatif-panel {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: 1rem;
   }
 }
 

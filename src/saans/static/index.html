@@ -261,45 +261,10 @@
           </section>
 
           <div class="plan-columns">
-            <div class="plan-main-col">
-              <section aria-labelledby="actions-heading">
-                <h2 id="actions-heading">What to do today</h2>
-                <ol id="actions-list" class="action-list"></ol>
-              </section>
-
-              <section id="grap-section" class="hidden" aria-labelledby="grap-heading">
-                <h2 id="grap-heading">Delhi-NCR GRAP note</h2>
-                <p id="grap-message"></p>
-                <p class="muted">
-                  <a id="grap-link" href="https://caqm.nic.in" target="_blank" rel="noopener noreferrer">
-                    CAQM
-                  </a>
-                </p>
-              </section>
-
-              <section aria-labelledby="community-heading">
-                <h2 id="community-heading">Share with your building</h2>
-                <div id="community-message-box" class="community-box"></div>
-                <button type="button" class="btn btn-secondary no-print" id="community-copy-btn">
-                  Copy message for your building
-                </button>
-                <span id="copy-status" class="muted" aria-live="polite"></span>
-              </section>
-
-              <section id="health-section" class="hidden" aria-labelledby="health-heading">
-                <h2 id="health-heading">Health watch</h2>
-                <p id="health-body"></p>
-              </section>
-
-              <div class="plan-actions-bar no-print">
-                <button type="button" class="btn btn-primary" id="print-btn">
-                  Print today's plan
-                </button>
-                <button type="button" class="btn btn-secondary" id="forget-btn">
-                  Forget my details
-                </button>
-              </div>
-            </div>
+            <section class="plan-main-col" aria-labelledby="actions-heading">
+              <h2 id="actions-heading">What to do today</h2>
+              <ol id="actions-list" class="action-list"></ol>
+            </section>
 
             <aside id="whatif-panel" class="whatif-panel no-print" aria-labelledby="whatif-heading">
               <h2 id="whatif-heading">What changes if…</h2>
@@ -310,6 +275,39 @@
                 <p id="whatif-co2-text" class="muted"></p>
               </div>
             </aside>
+
+            <section id="grap-section" class="plan-main-col hidden" aria-labelledby="grap-heading">
+              <h2 id="grap-heading">Delhi-NCR GRAP note</h2>
+              <p id="grap-message"></p>
+              <p class="muted">
+                <a id="grap-link" href="https://caqm.nic.in" target="_blank" rel="noopener noreferrer">
+                  CAQM
+                </a>
+              </p>
+            </section>
+
+            <section class="plan-main-col" aria-labelledby="community-heading">
+              <h2 id="community-heading">Share with your building</h2>
+              <div id="community-message-box" class="community-box"></div>
+              <button type="button" class="btn btn-secondary no-print" id="community-copy-btn">
+                Copy message for your building
+              </button>
+              <span id="copy-status" class="muted" aria-live="polite"></span>
+            </section>
+
+            <section id="health-section" class="plan-main-col hidden" aria-labelledby="health-heading">
+              <h2 id="health-heading">Health watch</h2>
+              <p id="health-body"></p>
+            </section>
+
+            <div class="plan-actions-bar plan-main-col no-print">
+              <button type="button" class="btn btn-primary" id="print-btn">
+                Print today's plan
+              </button>
+              <button type="button" class="btn btn-secondary" id="forget-btn">
+                Forget my details
+              </button>
+            </div>
           </div>
         </section>
       </main>
